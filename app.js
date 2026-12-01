@@ -7629,6 +7629,12 @@ async function init() {
 
   // Deep link from SEO landing pages (/skupina/<id>/) into a specific lesson
   handleDeepLink();
+  // Odkaz na test / Teacher zone otevřený v okně, kde už appka běží, mění jen
+  // #hash — stránka se znovu nenačte, takže bez tohohle by zůstal na obrazovce
+  // předchozí test (žák pak psal úplně jiná slovesa, než učitel zadal).
+  window.addEventListener('hashchange', () => {
+    if (/^#\/(test|teacher)\b/i.test(window.location.hash)) handleDeepLink();
+  });
 
   // Register service worker for PWA (offline)
   if ('serviceWorker' in navigator) {
