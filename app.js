@@ -7638,8 +7638,40 @@ async function init() {
 
   // Register service worker for PWA (offline)
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js').then(setupAutoUpdate).catch(() => {});
   }
+}
+
+// ---------- Automatická aktualizace ----------
+// Otevřená appka (hlavně PWA na ploše / záložka na pozadí) se znovu nenačte, takže
+// by běžela stará verze klidně týdny. Proto: při návratu do appky a jednou za hodinu
+// se zeptat na novou verzi; když se nová verze ujme (controllerchange), stránka se
+// sama přenačte — ale jen když uživatel zrovna nic nedělá (lekce, kvíz, test, auto).
+function appIsBusy() {
+  if (document.body.classList.contains('practicing') || state.lesson || state.quiz.test) return true;
+  if (typeof autoSession !== 'undefined' && autoSession && !autoSession.aborted) return true;
+  const q = state.quiz;
+  if (state.currentView === 'quiz' && q.pool.length && q.idx < q.pool.length && q.idx > 0) return true;
+  return false;
+}
+function setupAutoUpdate(reg) {
+  if (!reg || !navigator.serviceWorker) return;
+  const hadController = !!navigator.serviceWorker.controller;
+  let updateReady = false;
+  let lastCheck = Date.now();
+  const check = () => { lastCheck = Date.now(); reg.update().catch(() => {}); };
+  const tryReload = () => { if (updateReady && !appIsBusy()) { updateReady = false; window.location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return; // první instalace — není co obnovovat
+    updateReady = true;
+    if (document.hidden) tryReload();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { tryReload(); return; }
+    tryReload();
+    if (Date.now() - lastCheck > 5 * 60 * 1000) check();
+  });
+  setInterval(() => { if (!document.hidden) check(); }, 60 * 60 * 1000);
 }
 
 init();

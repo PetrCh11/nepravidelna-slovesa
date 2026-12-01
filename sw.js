@@ -1,5 +1,5 @@
 // Simple cache-first service worker for offline PWA use
-const CACHE = 'slovesa-v260';
+const CACHE = 'slovesa-v261';
 const ASSETS = [
   './',
   './index.html',
@@ -43,14 +43,24 @@ self.addEventListener('fetch', (e) => {
   // Dlouhé spojení přes SW drželo starý worker „zaneprázdněný", takže nová verze
   // appky čekala (waiting) a aktivovala se až po zavření všech oken.
   if (url.origin !== location.origin) return;
-  e.respondWith(
-    caches.match(request).then((hit) => hit || fetch(request).then((resp) => {
-      // cache same-origin successful GETs
-      if (resp.ok && new URL(request.url).origin === location.origin) {
-        const copy = resp.clone();
-        caches.open(CACHE).then((c) => c.put(request, copy));
-      }
-      return resp;
-    }).catch(() => caches.match(new URL(request.url).pathname.startsWith('/pl/') ? './pl/index.html' : './index.html')))
-  );
+  // Network-first: když je síť, vždy čerstvá verze (appka se tak sama aktualizuje,
+  // stejně jako appka Yellow Fish). Bez sítě nebo při pomalé síti (>4 s) se použije
+  // uložená kopie, takže offline režim zůstává.
+  const fallback = () => caches.match(request).then((hit) => hit ||
+    caches.match(url.pathname.startsWith('/pl/') ? './pl/index.html' : './index.html'));
+  const network = fetch(request).then((resp) => {
+    if (resp.ok) {
+      const copy = resp.clone();
+      caches.open(CACHE).then((c) => c.put(request, copy));
+    }
+    return resp;
+  });
+  e.respondWith(new Promise((resolve) => {
+    let done = false;
+    const timer = setTimeout(() => {
+      fallback().then((hit) => { if (hit && !done) { done = true; resolve(hit); } });
+    }, 4000);
+    network.then((resp) => { clearTimeout(timer); if (!done) { done = true; resolve(resp); } })
+      .catch(() => { clearTimeout(timer); fallback().then((hit) => { if (!done) { done = true; resolve(hit || Response.error()); } }); });
+  }));
 });
