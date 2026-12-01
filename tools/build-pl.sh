@@ -49,7 +49,7 @@ for line in ["  // Polská mutace (docs/i18n.md) — ?v musí odpovídat script 
              "  './pl/icon-180.png',\n", "  './pl/icon-192.png',\n", "  './pl/icon-512.png',\n"]:
     assert line in src, 'sw.js se změnil, uprav build-pl.sh: ' + line.strip()
     src = src.replace(line, '')
-old_fb = "caches.match(new URL(request.url).pathname.startsWith('/pl/') ? './pl/index.html' : './index.html')"
+old_fb = "caches.match(url.pathname.startsWith('/pl/') ? './pl/index.html' : './index.html')"
 assert old_fb in src, 'sw.js fallback se změnil, uprav build-pl.sh'
 src = src.replace(old_fb, "caches.match('./index.html')")
 open('dist-pl/sw.js', 'w', encoding='utf-8').write(src)
