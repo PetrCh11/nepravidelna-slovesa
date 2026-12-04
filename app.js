@@ -1113,9 +1113,9 @@ const TEXTS = {
     hantec: 'Skládá se <strong>sama podle toho, kde zvoráš</strong>. Čím víc makáš, tím líp míří.',
   },
   slaba_intro_p3: {
-    pro: 'Doporučujeme ji <strong>po každé druhé skupině</strong>, ideálně aspoň jednou denně. Zabere pár minut.',
-    student: 'Dej si ho <strong>po každé druhé skupině</strong>, klidně každý den. Pět minut a slabiny mizí.',
-    hantec: 'Dej si ju <strong>po každé druhé skupině</strong>, klidně každý deň. Pár minut a máš hotovo.',
+    pro: 'Nemusíš hlídat, kdy na ni. <strong>Appka ti sama řekne</strong>, až se nasbírá dost slabých míst. Zabere pár minut.',
+    student: 'Nemusíš nic hlídat. <strong>Appka ti sama řekne</strong>, až bude boss nabitý. Pět minut a slabiny mizí.',
+    hantec: 'Nemusíš nic hlídat. <strong>Appka ti sama řekne</strong>, až bude co makat. Pár minut a máš hotovo.',
   },
   slaba_intro_where: {
     pro: 'Najdeš ji vždy nahoře nad skupinami.',
@@ -1125,6 +1125,44 @@ const TEXTS = {
   slaba_intro_go: { pro: 'Zkusit cílovku teď', student: 'Jdu na bosse 👾', hantec: 'Du na to' },
   slaba_intro_later: { pro: 'Rozumím, později', student: 'Jasně, později', hantec: 'Dobře, pozdějc' },
   slaba_intro_close: 'Zavřít',
+  // Doporučený další krok: cílovka je „na řadě" (slabaDueReason)
+  slaba_due_title: { pro: 'Teď je čas na cílovku 🎯', student: 'Teď je čas na bosse 👾', hantec: 'Teď je čas na šichtu 🛠️' },
+  slaba_due_weak: {
+    pro: (n) => `Máš ${n} ${t('plur_verbs', n)}, na kterých chybuješ. Než přidáš další skupinu, pojď je dotáhnout.`,
+    student: (n) => `${n} ${t('plur_verbs', n)} tě pořád zlobí. Než půjdeš dál, sejmi je.`,
+    hantec: (n) => `${n} ${t('plur_verbs', n)} ťa pořád zlobí. Než pojedeš dál, srovnej je.`,
+  },
+  slaba_due_groups: {
+    pro: (n) => `Máš za sebou ${n} ${t('plur_groups', n)} bez cílovky. Krátké opakování teď ušetří hodně času později.`,
+    student: (n) => `${n} ${t('plur_groups', n)} bez bosse. Dej mu pět minut, ať ti to neuteče.`,
+    hantec: (n) => `${n} ${t('plur_groups', n)} bez šichty. Dej tomu pár minut, ať ti to neuteče.`,
+  },
+  slaba_next_badge: { pro: '👉 Tvůj další krok', student: '👉 Teď tohle', hantec: '👉 Teď tohle' },
+  res_next_sub_later: { pro: 'Radši další skupinu ⏭️', student: 'Radši další skupinu ⏭️', hantec: 'Radši další skupinu ⏭️' },
+  // Průvodce na 3 kroky (první návštěva)
+  guide_title_1: { pro: 'Skupiny podle vzorců', student: 'Slovesa v partách', hantec: 'Slovesa v partách' },
+  guide_text_1: {
+    pro: 'Slovesa jsou rozdělená do <strong>skupin se společným vzorcem</strong> (třeba sing – sang – sung). Projdeš je krok za krokem: nejdřív si je prohlédneš, pak je píšeš sám.',
+    student: 'Slovesa jsou v <strong>partách, které se mění stejně</strong> (sing – sang – sung). Nejdřív koukáš, pak to píšeš sám.',
+    hantec: 'Slovesa sú v <strong>partách, co se mění stejně</strong> (sing – sang – sung). Nejdřív čumíš, pak to píšeš sám.',
+  },
+  guide_title_2: { pro: 'Appka hlídá tvoje chyby', student: 'Appka si pamatuje, co ti nejde', hantec: 'Appka si pamatuje, co ti nejde' },
+  guide_text_2: {
+    pro: 'Každou chybu si zapíše. Až se jich nasbírá dost, řekne ti: <strong>„Teď je čas na cílovku."</strong> Je to krátká dávka přesně těch sloves, na kterých chybuješ.',
+    student: 'Každou chybu si zapíše. Až jich bude dost, řekne ti: <strong>„Teď je čas na bosse."</strong> Boss je složený jen z toho, co ti nejde.',
+    hantec: 'Každú chybu si zapíše. Až jich bude dost, řekne ti: <strong>„Teď je čas na šichtu."</strong> Je v ní jen to, co ti nejde.',
+  },
+  guide_title_3: { pro: 'Velký test a kontrola', student: 'Finálka a kontrola', hantec: 'Finálka a kontrola' },
+  guide_text_3: {
+    pro: 'Když zvládneš celou sekci, čeká tě <strong>velký test</strong>. Zvládnutá slovesa ti appka za pár dní ještě <strong>zkontroluje</strong>, ať ti opravdu zůstanou.',
+    student: 'Když dáš celou sekci, čeká tě <strong>finálka</strong>. Zvládnutá slovesa ti appka za pár dní <strong>prubne</strong>, ať fakt drží.',
+    hantec: 'Když dáš celú sekci, čeká ťa <strong>finálka</strong>. Zmáknutá slovesa ti appka za pár dní <strong>prubne</strong>, ať fakt drží.',
+  },
+  guide_heading: { pro: 'Jak appka funguje', student: 'Jak to tu funguje', hantec: 'Jak to tu chodí' },
+  guide_next: 'Dál',
+  guide_skip: 'Přeskočit',
+  guide_start: { pro: 'Začít první skupinou', student: 'Jdu na první skupinu 🚀', hantec: 'Du na první skupinu 🚀' },
+  guide_fab: 'Jak to funguje',
   // Nabídka zkušebního týdne (free verze, po 2. dokončené skupině zdarma)
   trial_nudge_title: { pro: 'Odemkni si všech 106 sloves', student: 'Chceš odemknout všechno?', hantec: 'Chceš odemknót všecko?' },
   trial_nudge_sub: {
@@ -3662,6 +3700,15 @@ function finishLesson() {
   const nudgedSlaba = maybeShowSlabaNudge(
     (L.sub && L.sub.id === 'slabaMista') || L.isReview ? 'slaba' : isReview ? 'review' : 'group'
   );
+  // Cílovka je na řadě → hlavní volba je ona, další skupina jen jako odkaz.
+  if (nextSubBtn) {
+    nextSubBtn.classList.toggle('btn-primary', !nudgedSlaba);
+    nextSubBtn.classList.toggle('btn-link', nudgedSlaba);
+    nextSubBtn.classList.toggle('is-demoted', nudgedSlaba);
+    if (!nextSubBtn.classList.contains('hidden')) {
+      nextSubBtn.textContent = nudgedSlaba ? t('res_next_sub_later') : t('res_next_sub');
+    }
+  }
   const nudged = nudgedSlaba || renderResultsMemo(L, isRealGroupLesson(L));
   // Offer "Install app" after the success moment — short delay so the user
   // first sees their result. Throttled to once per 7 days via install.js.
@@ -4334,19 +4381,24 @@ function renderSlabaMistaTile() {
   const tile = document.createElement('button');
   tile.type = 'button';
   tile.className = 'slaba-mista-tile';
-  // Po víc než třech skupinách bez cílovky dlaždice dostane výraznou auru,
-  // ať se sama připomene i tomu, kdo hlášku na výsledkovce odklikl.
-  if (slabaNudgeCount() > SLABA_AURA_AFTER) tile.classList.add('is-overdue');
+  // Cílovka je na řadě → dlaždice jde nahoru, dostane auru a štítek
+  // „Tvůj další krok", ať student nemusí sám řešit, co dál.
+  const due = slabaDueReason();
+  if (due) tile.classList.add('is-overdue', 'is-next-step');
   tile.innerHTML = `
     <span class="slaba-mista-icon" aria-hidden="true">${icon}</span>
     <span class="slaba-mista-text">
+      ${due ? `<span class="slaba-next-badge">${t('slaba_next_badge')}</span>` : ''}
       <span class="slaba-mista-title">${title}</span>
       <span class="slaba-mista-sub">${sub}</span>
     </span>
     <span class="slaba-mista-arrow" aria-hidden="true">▶</span>
   `;
-  tile.addEventListener('click', startSlabaMista);
-  row.appendChild(tile);
+  tile.addEventListener('click', () => {
+    if (due) track('slaba_next_step_clicked', { reason: due.kind });
+    startSlabaMista();
+  });
+  if (due) row.prepend(tile); else row.appendChild(tile);
 }
 
 // First-visit nudge: a single "try the app" tile that lives in the same
@@ -4379,27 +4431,163 @@ function renderTryAppTile() {
   `;
   tile.addEventListener('click', () => {
     try { track('try_app_tile_clicked', {}); } catch (_) {}
-    const first = document.querySelector('#lesson-groups .group-card');
-    if (!first) return;
-    first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    first.classList.remove('pulse-attention');
-    // Reflow so re-adding the class restarts the animation if clicked again.
-    void first.offsetWidth;
-    first.classList.add('pulse-attention');
-    const stop = () => { first.classList.remove('pulse-attention'); first.removeEventListener('animationend', stop); };
-    first.addEventListener('animationend', stop);
+    pulseFirstGroup();
   });
   row.appendChild(tile);
 }
 
+// Doroluje na první skupinu a nechá ji zapulzovat.
+function pulseFirstGroup() {
+  const first = document.querySelector('#lesson-groups .group-card');
+  if (!first) return;
+  first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  first.classList.remove('pulse-attention');
+  // Reflow so re-adding the class restarts the animation if clicked again.
+  void first.offsetWidth;
+  first.classList.add('pulse-attention');
+  const stop = () => { first.classList.remove('pulse-attention'); first.removeEventListener('animationend', stop); };
+  first.addEventListener('animationend', stop);
+}
+
+// ---------- Průvodce na 3 kroky ----------
+// Při první návštěvě (bez jakéhokoli pokroku) appka krátce vysvětlí, jak
+// funguje. Kdo průvodce přeskočí, má ještě GUIDE_FAB_DAYS dní v rohu
+// plovoucí tlačítko „Jak to funguje". Projitím až do konce tlačítko zmizí.
+// localStorage guideSeen: 'done' | 'skipped', guideSkippedAt: YYYY-MM-DD.
+const GUIDE_FAB_DAYS = 14;
+const GUIDE_STEPS = [
+  { icon: '🧩', title: 'guide_title_1', text: 'guide_text_1' },
+  { icon: '🎯', title: 'guide_title_2', text: 'guide_text_2' },
+  { icon: '🏆', title: 'guide_title_3', text: 'guide_text_3' },
+];
+
+function guideState() {
+  try { return localStorage.getItem('guideSeen'); } catch (_) { return 'done'; }
+}
+
+function maybeShowGuide() {
+  if (guideState()) return false;
+  if (Object.keys(state.progress || {}).length > 0) return false; // stávající student
+  if (state.currentView !== 'lesson' || state.lesson) return false;
+  if (document.querySelector('[role="dialog"]:not(.hidden), .modal-backdrop:not(.hidden)')) return false;
+  openGuide('auto');
+  return true;
+}
+
+function openGuide(source) {
+  if (document.querySelector('.guide-modal')) return;
+  let step = 0;
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-backdrop guide-modal';
+  wrap.setAttribute('role', 'dialog');
+  wrap.setAttribute('aria-modal', 'true');
+  wrap.setAttribute('aria-labelledby', 'guide-title');
+  document.body.appendChild(wrap);
+  track('guide_shown', { source });
+
+  const render = () => {
+    const st = GUIDE_STEPS[step];
+    const last = step === GUIDE_STEPS.length - 1;
+    const dots = GUIDE_STEPS.map((_, i) => `<span class="guide-dot${i === step ? ' is-on' : ''}"></span>`).join('');
+    wrap.innerHTML = `
+      <div class="modal guide-card">
+        <button class="modal-close" type="button" aria-label="${t('slaba_intro_close')}">×</button>
+        <p class="guide-heading">${t('guide_heading')} · ${step + 1}/${GUIDE_STEPS.length}</p>
+        <div class="modal-emoji guide-emoji">${st.icon}</div>
+        <h2 class="modal-title" id="guide-title">${t(st.title)}</h2>
+        <p class="modal-sub guide-text">${t(st.text)}</p>
+        <div class="guide-dots" aria-hidden="true">${dots}</div>
+        <div class="guide-actions">
+          <button type="button" class="btn btn-primary" data-act="${last ? 'start' : 'next'}">${last ? t('guide_start') : t('guide_next') + ' →'}</button>
+          ${last ? '' : `<button type="button" class="btn-link" data-act="skip">${t('guide_skip')}</button>`}
+        </div>
+      </div>`;
+    wrap.querySelector('[data-act="start"], [data-act="next"]').focus();
+  };
+
+  const close = (how) => {
+    wrap.remove();
+    document.removeEventListener('keydown', onKey, true);
+    track('guide_closed', { how, step: step + 1, source });
+    try {
+      if (how === 'start') {
+        localStorage.setItem('guideSeen', 'done');
+      } else if (guideState() !== 'done') {
+        localStorage.setItem('guideSeen', 'skipped');
+        if (!localStorage.getItem('guideSkippedAt')) localStorage.setItem('guideSkippedAt', todayKey());
+      }
+    } catch (_) {}
+    renderGuideFab();
+    if (how === 'start' && state.currentView === 'lesson' && !state.lesson) setTimeout(pulseFirstGroup, 150);
+  };
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close('esc'); } };
+  document.addEventListener('keydown', onKey, true);
+  wrap.addEventListener('click', (e) => {
+    if (e.target === wrap) return close('backdrop');
+    if (e.target.closest('.modal-close')) return close('x');
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'next') { step++; render(); }
+    else if (act) close(act);
+  });
+  render();
+}
+
+// Plovoucí „❓ Jak to funguje" pro ty, kdo průvodce přeskočili.
+function renderGuideFab() {
+  let fab = document.getElementById('guide-fab');
+  const since = (() => { try { return daysSinceKey(localStorage.getItem('guideSkippedAt')); } catch (_) { return null; } })();
+  const show = guideState() === 'skipped' && since !== null && since < GUIDE_FAB_DAYS;
+  if (!show) { fab?.remove(); return; }
+  if (fab) return;
+  fab = document.createElement('button');
+  fab.type = 'button';
+  fab.id = 'guide-fab';
+  fab.className = 'guide-fab';
+  fab.innerHTML = `<span aria-hidden="true">❓</span><span class="guide-fab-label">${t('guide_fab')}</span>`;
+  fab.addEventListener('click', () => openGuide('fab'));
+  document.body.appendChild(fab);
+}
+
 // ---------- Připomínka cílovky ----------
 // Studenti sami od sebe sahají po nových skupinách a slabá místa jim utíkají.
-// Po každé N-té dokončené skupině proto na výsledkové obrazovce nabídneme
-// dnešní cílovku. Dokončená cílovka počítadlo nuluje, takže kdo ji dělá
-// pravidelně, hlášku nikdy neuvidí.
-const SLABA_NUDGE_EVERY = 2;
+// Appka proto sama řekne, kdy je cílovka „na řadě": jakmile se nasbírá
+// SLABA_DUE_WEAK sloves, která zlobí (včetně zvládnutých, kterým vypršela
+// kontrola), nebo nejpozději po SLABA_DUE_GROUPS skupinách bez cílovky.
+// Dokončená cílovka počítadlo skupin nuluje.
+const SLABA_DUE_WEAK = 7;
+const SLABA_DUE_GROUPS = 3;
 const SLABA_NUDGE_MIN_PICKS = 3; // pod tři slovesa nemá dávka smysl nabízet
-const SLABA_AURA_AFTER = 3;      // víc skupin bez cílovky → aura na dlaždici
+
+// Kolik sloves teď „zlobí": viděná (a odemčená) slovesa, která nejsou zelená,
+// plus zelená, kterým vypršela kontrola.
+function slabaWeakCount() {
+  if (!state.data) return 0;
+  const now = Date.now();
+  let n = 0;
+  flattenVerbs(state.data).forEach((v) => {
+    if (!(state.premium || isFreeSub(v.subId))) return;
+    const p = state.progress[v.inf];
+    if (!p) return;
+    if (p.status !== 'green' || checkDueRatio(p, now) > 0) n++;
+  });
+  return n;
+}
+
+// Je cílovka na řadě? Vrací { kind: 'weak'|'groups', n } nebo null.
+// Aspoň jedna skupina od poslední cílovky (ať se hláška netočí dokola),
+// a když už dnes cílovka proběhla, aspoň dvě.
+function slabaDueReason() {
+  const groups = slabaNudgeCount();
+  let doneToday = false;
+  try { doneToday = localStorage.getItem('slabaDoneAt') === todayKey(); } catch (_) {}
+  if (groups < (doneToday ? 2 : 1)) return null;
+  const picks = selectSlabaMista();
+  if (!picks || picks.length < SLABA_NUDGE_MIN_PICKS) return null;
+  const weak = slabaWeakCount();
+  if (weak >= SLABA_DUE_WEAK) return { kind: 'weak', n: weak, picks: picks.length };
+  if (groups >= SLABA_DUE_GROUPS) return { kind: 'groups', n: groups, picks: picks.length };
+  return null;
+}
 
 function slabaNudgeCount() {
   return Number(localStorage.getItem('lessonsSinceSlaba') || 0) || 0;
@@ -4415,42 +4603,35 @@ function markSlabaDoneToday() {
 }
 
 // Vrací true, když se hláška zobrazila — finishLesson pak přeskočí banner
-// s instalací, ať se na výsledkovou obrazovku nesypou dvě výzvy naráz.
+// s instalací a „Další skupinu" stáhne do vedlejšího odkazu.
 function maybeShowSlabaNudge(kind) {
   const box = $('#results-slaba-nudge');
   if (box) box.classList.add('hidden');
   if (kind === 'slaba') { markSlabaDoneToday(); return false; }
   if (kind === 'review') return false; // Zamíchat není dokončená skupina
-  const count = slabaNudgeCount() + 1;
-  setSlabaNudgeCount(count);
+  setSlabaNudgeCount(slabaNudgeCount() + 1);
   if (!box) return false;
-  if (localStorage.getItem('slabaDoneAt') === todayKey()) return false;
-  if (count % SLABA_NUDGE_EVERY !== 0) return false;
-  const picks = selectSlabaMista();
-  if (!picks || picks.length < SLABA_NUDGE_MIN_PICKS) return false;
+  const due = slabaDueReason();
+  if (!due) return false;
 
+  const reason = due.kind === 'weak' ? t('slaba_due_weak', due.n) : t('slaba_due_groups', due.n);
   box.innerHTML = `
     <span class="slaba-nudge-icon" aria-hidden="true">${t('slaba_icon')}</span>
     <div class="slaba-nudge-body">
-      <strong class="slaba-nudge-title">${t('slaba_nudge_title')}</strong>
-      <p class="slaba-nudge-line">${t('slaba_nudge_line')}</p>
-      <p class="slaba-nudge-count">${t('slaba_nudge_count', picks.length)}</p>
+      <strong class="slaba-nudge-title">${t('slaba_due_title')}</strong>
+      <p class="slaba-nudge-line">${reason}</p>
+      <p class="slaba-nudge-count">${t('slaba_nudge_count', due.picks)}</p>
     </div>
     <div class="slaba-nudge-actions">
-      <button type="button" class="btn btn-primary btn-sm" id="slaba-nudge-go">${t('slaba_nudge_go')}</button>
-      <button type="button" class="btn-link" id="slaba-nudge-later">${t('slaba_nudge_later')}</button>
+      <button type="button" class="btn btn-primary" id="slaba-nudge-go">${t('slaba_nudge_go')} ▶</button>
     </div>`;
   box.classList.remove('hidden');
-  track('slaba_nudge_shown', { after: count });
+  track('slaba_nudge_shown', { after: slabaNudgeCount(), reason: due.kind, weak: slabaWeakCount() });
   $('#slaba-nudge-go').onclick = () => {
     box.classList.add('hidden');
-    track('slaba_nudge_accepted');
+    track('slaba_nudge_accepted', { reason: due.kind });
     state.lesson = null;
     startSlabaMista();
-  };
-  $('#slaba-nudge-later').onclick = () => {
-    box.classList.add('hidden');
-    track('slaba_nudge_dismissed');
   };
   return true;
 }
@@ -7446,8 +7627,9 @@ async function init() {
   // Připomínka cílovky po delší pauze — s odstupem, ať nepřebije jiná okna
   // (volba stylu, odměna za streak), která se při startu otevírají.
   setTimeout(() => {
-    if (state.currentView === 'lesson' && !state.lesson) maybeShowSlabaRemind();
+    if (state.currentView === 'lesson' && !state.lesson) maybeShowGuide() || maybeShowSlabaRemind();
   }, 1800);
+  renderGuideFab();
 
   // Cloud sync wiring
   cloud.setListeners({

@@ -6740,3 +6740,77 @@ body::after {
 .chat-modal .chat-email, .chat-modal .chat-input {
   background: rgba(124,111,245,0.06); border: 1.5px solid rgba(124,111,245,0.28);
 }
+
+/* ---------- Vedené studium: cílovka jako další krok ---------- */
+/* Na výsledkovce je cílovka hlavní volba, další skupina jen odkaz. */
+.results-next-sub.is-demoted {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--text-muted);
+  text-decoration: underline;
+  font-weight: 600;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+.results-next-sub.is-demoted:hover { color: var(--text); background: none; }
+.slaba-nudge-actions .btn-primary#slaba-nudge-go { font-size: 1.02rem; padding: 12px 22px; }
+/* Štítek „👉 Tvůj další krok" na dlaždici cílovky */
+.slaba-next-badge {
+  align-self: flex-start;
+  margin-bottom: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #d9414f;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Průvodce na 3 kroky ---------- */
+.guide-card { max-width: 440px; text-align: center; }
+.guide-heading {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.guide-emoji { font-size: 3rem; }
+.guide-text { font-size: 1rem; color: var(--text); }
+.guide-dots { display: flex; justify-content: center; gap: 7px; margin: 0 0 18px; }
+.guide-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border, #ccc); transition: all .2s; }
+.guide-dot.is-on { width: 22px; border-radius: 4px; background: var(--primary); }
+.guide-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.guide-actions .btn-primary { min-width: 220px; }
+.guide-actions .btn-link { background: none; border: 0; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+
+/* Plovoucí „Jak to funguje" — jen na přehledu skupin, ne při procvičování */
+.guide-fab {
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 140;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  animation: slaba-nudge-in .35s ease both;
+}
+.guide-fab:hover { filter: brightness(1.08); }
+body:not(.practicing):has(#view-lesson.active .lesson-picker:not(.hidden)) .guide-fab { display: inline-flex; }
+/* Pilulka zkušební verze je dole uprostřed — na úzkém displeji tlačítko zvedneme */
+@media (max-width: 560px) {
+  body.has-trial-pill .guide-fab { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}

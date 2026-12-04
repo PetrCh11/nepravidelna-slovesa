@@ -461,8 +461,8 @@
         student: 'Składa się <strong>sam z tego, gdzie się mylisz</strong>. Im więcej grasz, tym lepiej cię zna.',
       },
       slaba_intro_p3: {
-        pro: 'Polecamy go <strong>po co drugiej grupie</strong>, najlepiej przynajmniej raz dziennie. Zajmuje kilka minut.',
-        student: 'Odpal go <strong>po co drugiej grupie</strong>, spokojnie codziennie. Pięć minut i słabe punkty znikają.',
+        pro: 'Nie musisz pilnować, kiedy go zrobić. <strong>Aplikacja sama ci powie</strong>, gdy zbierze się dość słabych punktów. Zajmuje kilka minut.',
+        student: 'Nic nie musisz pilnować. <strong>Aplikacja sama ci powie</strong>, kiedy boss będzie naładowany. Pięć minut i słabe punkty znikają.',
       },
       slaba_intro_where: {
         pro: 'Znajdziesz go zawsze u góry, nad grupami.',
@@ -471,6 +471,37 @@
       slaba_intro_go: { pro: 'Spróbuj targetu teraz', student: 'Idę na bossa 👾' },
       slaba_intro_later: { pro: 'Rozumiem, później', student: 'Jasne, później' },
       slaba_intro_close: 'Zamknij',
+      slaba_due_title: { pro: 'Teraz czas na target 🎯', student: 'Teraz czas na bossa 👾' },
+      slaba_due_weak: {
+        pro: function (n) { return 'Masz ' + n + ' ' + plVerbs(n) + ', w których się mylisz. Zanim weźmiesz kolejną grupę, dociśnij je.'; },
+        student: function (n) { return n + ' ' + plVerbs(n) + ' wciąż ci nie wychodzi. Zanim pójdziesz dalej, rozwal je.'; },
+      },
+      slaba_due_groups: {
+        pro: function (n) { return 'Masz za sobą ' + n + ' ' + pl(n, 'grupę', 'grupy', 'grup') + ' bez targetu. Krótka powtórka teraz zaoszczędzi ci dużo czasu później.'; },
+        student: function (n) { return n + ' ' + pl(n, 'grupa', 'grupy', 'grup') + ' bez bossa. Daj mu pięć minut, żeby nic ci nie uciekło.'; },
+      },
+      slaba_next_badge: { pro: '👉 Twój następny krok', student: '👉 Teraz to' },
+      res_next_sub_later: 'Wolę kolejną grupę ⏭️',
+      guide_title_1: { pro: 'Grupy według wzorców', student: 'Czasowniki w ekipach' },
+      guide_text_1: {
+        pro: 'Czasowniki są podzielone na <strong>grupy o wspólnym wzorcu</strong> (np. sing – sang – sung). Przechodzisz je krok po kroku: najpierw je oglądasz, potem piszesz sam.',
+        student: 'Czasowniki są w <strong>ekipach, które odmieniają się tak samo</strong> (sing – sang – sung). Najpierw patrzysz, potem piszesz sam.',
+      },
+      guide_title_2: { pro: 'Aplikacja pilnuje twoich błędów', student: 'Aplikacja pamięta, co ci nie idzie' },
+      guide_text_2: {
+        pro: 'Zapisuje każdy błąd. Gdy zbierze się ich dość, powie ci: <strong>„Teraz czas na target."</strong> To krótka porcja dokładnie tych czasowników, w których się mylisz.',
+        student: 'Zapisuje każdy błąd. Gdy będzie ich dość, powie ci: <strong>„Teraz czas na bossa."</strong> Boss składa się tylko z tego, co ci nie idzie.',
+      },
+      guide_title_3: { pro: 'Wielki test i kontrola', student: 'Finał i kontrola' },
+      guide_text_3: {
+        pro: 'Gdy opanujesz cały dział, czeka cię <strong>wielki test</strong>. Opanowane czasowniki aplikacja za kilka dni jeszcze <strong>sprawdzi</strong>, żeby naprawdę zostały w głowie.',
+        student: 'Gdy ogarniesz cały dział, czeka cię <strong>finał</strong>. Opanowane czasowniki aplikacja za kilka dni <strong>sprawdzi</strong>, żeby serio zostały.',
+      },
+      guide_heading: { pro: 'Jak działa aplikacja', student: 'Jak to tu działa' },
+      guide_next: 'Dalej',
+      guide_skip: 'Pomiń',
+      guide_start: { pro: 'Zacznij od pierwszej grupy', student: 'Lecę na pierwszą grupę 🚀' },
+      guide_fab: 'Jak to działa',
       trial_nudge_title: { pro: 'Odblokuj wszystkie 106 czasowników', student: 'Chcesz odblokować wszystko?' },
       trial_nudge_sub: {
         pro: 'Darmowe grupy idą ci świetnie. Wypróbuj przez tydzień wszystkie 24 grupy i 🚗 Tryb samochodowy.',
