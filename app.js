@@ -520,14 +520,17 @@ window.isXmasSeason = isXmasSeason; // lang/pl.js si z ní bere vánoční hlá�
 // Náhled kdykoli: localStorage.santaTest = '1' → vykoukne u každé kartičky.
 let santaLastAt = 0;
 let santaCards = 0;
-function maybeSantaPeek(container) {
-  if (!container || !isXmasSeason()) return;
+// force: vánoční online test — Santa chodí i mimo sezónu a o něco častěji.
+function maybeSantaPeek(container, { force = false } = {}) {
+  if (!container || !(force || isXmasSeason())) return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   let test = false;
   try { test = localStorage.getItem('santaTest') === '1'; } catch (_) {}
   santaCards += 1;
   if (!test) {
-    if (santaCards < 3 || Date.now() - santaLastAt < 45000 || Math.random() > 0.18) return;
+    if (force) {
+      if (santaCards < 2 || Date.now() - santaLastAt < 20000 || Math.random() > 0.35) return;
+    } else if (santaCards < 3 || Date.now() - santaLastAt < 45000 || Math.random() > 0.18) return;
   }
   santaLastAt = Date.now();
   container.querySelectorAll('.xmas-santa, .xmas-santa-bubble').forEach((el) => el.remove());
@@ -1310,6 +1313,10 @@ const TEXTS = {
   teacher_xmas_selected: (n) => `Vánoční výběr: ${n} sloves 🎄 (kliknutím na skupinu přepneš na vlastní výběr)`,
   teacher_xmas_line: 'Vánoční výběr sloves 🎄',
   dt_xmas_title: 'Vánoční test',
+  dt_xmas_hello: 'Jsem Santa a dneska tě vyzkouším z nepravidelných sloves. Když to zvládneš, jdeš na seznam hodných dětí! 🎁',
+  dt_xmas_ready: 'Santa zapřahá soby… 🦌',
+  dt_xmas_go: 'Hodně štěstí! 🍀',
+  dt_xmas_bye: "Well done, you've finished the test! Merry Christmas and lots of presents under the tree! 🎄🎁",
   settings_snow_name: 'Sníh',
   settings_snow_on: 'Zapnutý — klikni pro vypnutí',
   settings_snow_off: 'Vypnutý — klikni pro zapnutí',
@@ -1908,6 +1915,7 @@ function setView(view) {
     dtStopTimer();
     dtStopCountdown();
     state.quiz.test = null;
+    document.body.classList.remove('dt-xmas');
     $('#dt-intro')?.classList.add('hidden');
     $('#dt-result')?.classList.add('hidden');
     $('.quiz-setup')?.classList.remove('hidden');
@@ -4381,7 +4389,7 @@ function renderSlabaMistaTile() {
   const tile = document.createElement('button');
   tile.type = 'button';
   tile.className = 'slaba-mista-tile';
-  // Cílovka je na řadě → dlaždice jde nahoru, dostane auru a štítek
+  // Cílovka je na řadě → dlaždice dostane auru a štítek
   // „Tvůj další krok", ať student nemusí sám řešit, co dál.
   const due = slabaDueReason();
   if (due) tile.classList.add('is-overdue', 'is-next-step');
@@ -4398,7 +4406,7 @@ function renderSlabaMistaTile() {
     if (due) track('slaba_next_step_clicked', { reason: due.kind });
     startSlabaMista();
   });
-  if (due) row.prepend(tile); else row.appendChild(tile);
+  row.appendChild(tile);
 }
 
 // First-visit nudge: a single "try the app" tile that lives in the same
@@ -5747,6 +5755,8 @@ function quizRender() {
   const card = $('#quiz-card');
   card.innerHTML = '';
   showCardFromTop();
+  // Vánoční test: Santa občas vykoukne zpoza kartičky (až po vykreslení obsahu).
+  if (state.quiz.test?.xmas) setTimeout(() => maybeSantaPeek(card, { force: true }), 0);
   if (mode === 'mc') {
     const ask = qRand() < 0.5 ? 'past' : 'pp';
     const askLabel = ask === 'past' ? 'past simple' : 'past participle';
@@ -7289,7 +7299,8 @@ function dtOpen(code) {
   if (introTitle && !introTitle.dataset.def) introTitle.dataset.def = introTitle.textContent;
   if (introIcon && !introIcon.dataset.def) introIcon.dataset.def = introIcon.textContent;
   if (introTitle) introTitle.textContent = cfg.xmas ? t('dt_xmas_title') : introTitle.dataset.def;
-  if (introIcon) introIcon.textContent = cfg.xmas ? '🎄' : introIcon.dataset.def;
+  if (introIcon) introIcon.textContent = cfg.xmas ? '🎅' : introIcon.dataset.def;
+  dtSetXmas(!!cfg.xmas);
   const pool = dtBuildPool(cfg);
   $('#dt-intro-sub').textContent = t('dt_intro_sub', pool.length);
   const nameRow = $('#dt-name-row');
@@ -7317,6 +7328,26 @@ function dtOpen(code) {
   track('dt_test_opened', { verbs: String(pool.length) });
 }
 
+// Vánoční online test: Santa na úvodní kartě, řetěz, HO HO HO při startu
+// a rozloučení na konci. Třída body.dt-xmas řídí vzhled ve styles.css.
+function dtSetXmas(on) {
+  document.body.classList.toggle('dt-xmas', on);
+  const card = $('#dt-intro .dt-intro-card');
+  if (!card) return;
+  card.querySelector('.dt-xmas-garland')?.remove();
+  card.querySelector('.dt-santa-bubble')?.remove();
+  if (!on) return;
+  const g = document.createElement('div');
+  g.className = 'dt-xmas-garland';
+  g.setAttribute('aria-hidden', 'true');
+  g.innerHTML = xmasGarlandSvg(true);
+  card.prepend(g);
+  const b = document.createElement('p');
+  b.className = 'dt-santa-bubble';
+  b.innerHTML = `<strong>Ho ho ho!</strong> ${t('dt_xmas_hello')}`;
+  card.querySelector('.dt-intro-icon')?.after(b);
+}
+
 function dtStartTest() {
   const cfg = state.quiz.test;
   if (!cfg) return;
@@ -7335,8 +7366,10 @@ function dtCountdown(done) {
   const box = $('#dt-countdown');
   const num = $('#dt-countdown-num');
   const msg = $('#dt-countdown-msg');
+  const xmas = !!state.quiz.test?.xmas;
   box.classList.remove('hidden');
-  msg.textContent = t('dt_countdown_ready');
+  box.classList.remove('is-santa');
+  msg.textContent = t(xmas ? 'dt_xmas_ready' : 'dt_countdown_ready');
   let left = 5;
   const step = () => {
     if (left > 0) {
@@ -7347,13 +7380,16 @@ function dtCountdown(done) {
       state.quiz.countdownId = setTimeout(step, 1000);
       return;
     }
-    num.textContent = '🍀';
-    msg.textContent = t('dt_countdown_go');
+    num.textContent = xmas ? '🎅' : '🍀';
+    msg.innerHTML = xmas ? `<span class="dt-hohoho">HO HO HO!</span> ${t('dt_xmas_go')}` : t('dt_countdown_go');
+    box.classList.toggle('is-santa', xmas);
+    num.style.animation = 'none'; void num.offsetWidth; num.style.animation = '';
     state.quiz.countdownId = setTimeout(() => {
       state.quiz.countdownId = null;
       box.classList.add('hidden');
+      box.classList.remove('is-santa');
       done();
-    }, 1200);
+    }, xmas ? 2200 : 1200);
   };
   step();
 }
@@ -7475,6 +7511,15 @@ function dtRenderResult() {
   });
   $('#dt-code').textContent = code;
   box.classList.remove('hidden');
+  $('#dt-xmas-bye')?.remove();
+  if (cfg.xmas) {
+    const bye = document.createElement('div');
+    bye.id = 'dt-xmas-bye';
+    bye.className = 'dt-xmas-bye';
+    bye.innerHTML = `<span class="dt-xmas-bye-santa" aria-hidden="true">🎅</span>
+      <p><strong>Ho ho ho!</strong> ${t('dt_xmas_bye')}</p>`;
+    box.parentNode.insertBefore(bye, box);
+  }
   $('#dt-copy-code').onclick = () => {
     navigator.clipboard.writeText(code)
       .then(() => toast(t('dt_code_copied'), 'success'))

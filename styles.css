@@ -6814,3 +6814,92 @@ body:not(.practicing):has(#view-lesson.active .lesson-picker:not(.hidden)) .guid
 @media (max-width: 560px) {
   body.has-trial-pill .guide-fab { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ---------- Vánoční online test (body.dt-xmas, dtSetXmas v app.js) ---------- */
+body.dt-xmas .dt-intro-card {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #c62828;
+  background: linear-gradient(180deg, #fff 0%, #fff6f3 100%);
+  box-shadow: 0 10px 30px rgba(198, 40, 40, 0.18);
+}
+[data-theme="dark"] body.dt-xmas .dt-intro-card { background: linear-gradient(180deg, #2a1d1d 0%, #1f1a1a 100%); }
+.dt-xmas-garland { margin: -26px -22px 6px; line-height: 0; }
+.dt-xmas-garland svg { display: block; width: 100%; height: auto; }
+body.dt-xmas .dt-intro-icon {
+  font-size: 4rem;
+  display: inline-block;
+  transform-origin: 50% 90%;
+  animation: dt-santa-wave 2.4s ease-in-out infinite;
+}
+@keyframes dt-santa-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(-10deg); }
+  80% { transform: rotate(8deg); }
+  90% { transform: rotate(-4deg); }
+}
+.dt-santa-bubble {
+  position: relative;
+  margin: 10px auto 14px;
+  max-width: 360px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #c62828;
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  box-shadow: 0 4px 14px rgba(198, 40, 40, 0.3);
+}
+.dt-santa-bubble::before {
+  content: '';
+  position: absolute;
+  top: -8px; left: 50%;
+  margin-left: -9px;
+  border: 9px solid transparent;
+  border-top: 0;
+  border-bottom-color: #c62828;
+}
+.dt-santa-bubble strong { display: block; font-size: 1.15rem; letter-spacing: 0.04em; }
+body.dt-xmas .dt-intro-card h2 { color: #c62828; }
+body.dt-xmas #dt-start { background: linear-gradient(135deg, #2e7d32, #43a047); box-shadow: 0 4px 14px rgba(46, 125, 50, 0.35); }
+body.dt-xmas .dt-countdown-num { color: #c62828; }
+.dt-countdown.is-santa .dt-countdown-num { font-size: 7rem; animation: dt-santa-jump 0.7s ease-out; }
+@keyframes dt-santa-jump {
+  0% { transform: scale(0.3) rotate(-20deg); }
+  55% { transform: scale(1.2) rotate(8deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.dt-hohoho {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #c62828;
+  text-shadow: 0 2px 0 #fff, 0 4px 12px rgba(198, 40, 40, 0.3);
+  animation: dt-hohoho 0.5s ease-out;
+}
+@keyframes dt-hohoho {
+  0% { transform: scale(0.4); }
+  70% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+body.dt-xmas .quiz-bar-fill { background: repeating-linear-gradient(45deg, #c62828 0 10px, #fff 10px 20px); }
+body.dt-xmas .quiz-card { border-top: 4px solid #c62828; }
+.dt-xmas-bye {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 6px;
+  padding: 12px 16px;
+  border-radius: var(--radius, 14px);
+  background: linear-gradient(135deg, #c62828, #e53935);
+  color: #fff;
+  text-align: left;
+}
+.dt-xmas-bye p { margin: 0; line-height: 1.4; }
+.dt-xmas-bye strong { display: block; font-size: 1.1rem; letter-spacing: 0.04em; }
+.dt-xmas-bye-santa { font-size: 2.6rem; line-height: 1; animation: dt-santa-wave 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  body.dt-xmas .dt-intro-icon, .dt-xmas-bye-santa, .dt-hohoho, .dt-countdown.is-santa .dt-countdown-num { animation: none; }
+}
