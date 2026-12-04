@@ -1,5 +1,5 @@
 // Simple cache-first service worker for offline PWA use
-const CACHE = 'slovesa-v261';
+const CACHE = 'slovesa-v262';
 const ASSETS = [
   './',
   './index.html',
@@ -20,7 +20,7 @@ const ASSETS = [
   './pl/icon-180.png',
   './pl/icon-192.png',
   './pl/icon-512.png',
-  './lang/pl.js?v=28',
+  './lang/pl.js?v=29',
 ];
 
 self.addEventListener('install', (e) => {
@@ -48,7 +48,12 @@ self.addEventListener('fetch', (e) => {
   // uložená kopie, takže offline režim zůstává.
   const fallback = () => caches.match(request).then((hit) => hit ||
     caches.match(url.pathname.startsWith('/pl/') ? './pl/index.html' : './index.html'));
-  const network = fetch(request).then((resp) => {
+  // cache: 'no-cache' = vždy se zeptat serveru (ETag → 304, levné). Bez toho
+  // prohlížeč klidně vrátí z HTTP cache starý app.js k novému index.html.
+  const fresh = request.mode === 'navigate'
+    ? new Request(request.url, { cache: 'no-cache', credentials: 'same-origin' })
+    : new Request(request, { cache: 'no-cache' });
+  const network = fetch(fresh).then((resp) => {
     if (resp.ok) {
       const copy = resp.clone();
       caches.open(CACHE).then((c) => c.put(request, copy));

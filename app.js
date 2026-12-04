@@ -1266,6 +1266,9 @@ const TEXTS = {
   teacher_xmas_title: 'Vánoční písemka — nepravidelná slovesa',
   teacher_xmas_card_title: 'Vánoční písemka',
   teacher_xmas_card_desc: '20 sloves, která se hodí k Vánocům: bring, give, buy, sing, eat… Funguje na papír i jako digitální test.',
+  teacher_pdf_busy: '⏳ Připravuji PDF…',
+  teacher_pdf_error: 'PDF se nepodařilo vytvořit. Zkuste to znovu, nebo použijte Vytisknout → Uložit jako PDF.',
+  teacher_pdf_filename: 'test-nepravidelna-slovesa',
   teacher_xmas_selected: (n) => `Vánoční výběr: ${n} sloves 🎄 (kliknutím na skupinu přepneš na vlastní výběr)`,
   teacher_xmas_line: 'Vánoční výběr sloves 🎄',
   dt_xmas_title: 'Vánoční test',
@@ -6405,6 +6408,7 @@ function renderTeacherSetup() {
   $('#teacher-reshuffle').addEventListener('click', () => teacherGenerate());
   $('#teacher-print-test').addEventListener('click', () => teacherPrint('test'));
   $('#teacher-print-key').addEventListener('click', () => teacherPrint('key'));
+  $('#teacher-pdf')?.addEventListener('click', () => teacherDownloadPdf());
   window.addEventListener('afterprint', () => {
     document.body.classList.remove('printing');
     $('#print-area').innerHTML = '';
@@ -6545,13 +6549,60 @@ function teacherDocHeader(s, titleKey, variantLabel, subs) {
     <div class="tt-doc-header">
       <div class="tt-domain">${t('teacher_domain')}</div>
       <div class="tt-title-row">
+        ${teacher.xmas ? xmasTreeSvg(s.color) : ''}
         ${s.color ? '<img class="tt-logo" src="icon-192.png" alt="" />' : ''}
         <div class="tt-title-block">
           <h1>${t(teacher.xmas && titleKey === 'teacher_test_title' ? 'teacher_xmas_title' : titleKey)}${variantLabel ? ` — ${t('teacher_variant', variantLabel)}` : ''}</h1>
           <div class="tt-sub">${teacherGroupsLine(subs)}</div>
         </div>
+        ${teacher.xmas ? xmasTreeSvg(s.color) : ''}
       </div>
     </div>`;
+}
+
+// ---------- Vánoční výzdoba písemky (řetěz se žárovičkami + stromečky) ----------
+// Barvy jsou přímo v atributech SVG (ne v CSS): html2canvas při tvorbě PDF
+// vykresluje SVG jako obrázek a styly ze stylesheetu by se ztratily.
+// Černobílá varianta = šedé odstíny, aby to šlo hezky vytisknout.
+function xmasGarlandSvg(color) {
+  const wire = color ? '#2f6b3a' : '#555555';
+  const cap = color ? '#c9a227' : '#777777';
+  const bulbs = color ? ['#e63946', '#f4b400', '#2a9d8f', '#3a86ff', '#e76f51'] : ['#ffffff', '#bdbdbd', '#ffffff', '#8a8a8a'];
+  const stroke = color ? 'none' : '#444444';
+  const swags = 7, w = 100, top = 5, sag = 26;
+  let d = `M0,${top}`;
+  let lights = '';
+  let k = 0;
+  for (let i = 0; i < swags; i++) {
+    const x0 = i * w;
+    d += ` Q${x0 + w / 2},${top + 2 * (sag - top)} ${x0 + w},${top}`;
+    [0.2, 0.5, 0.8].forEach((tt) => {
+      const x = x0 + tt * w;
+      const y = (1 - tt) * (1 - tt) * top + 2 * (1 - tt) * tt * (top + 2 * (sag - top)) + tt * tt * top;
+      const fill = bulbs[k++ % bulbs.length];
+      lights += `<rect x="${(x - 2.5).toFixed(1)}" y="${(y - 1).toFixed(1)}" width="5" height="4" rx="1" fill="${cap}"/>`
+        + `<ellipse cx="${x.toFixed(1)}" cy="${(y + 8).toFixed(1)}" rx="4.2" ry="6" fill="${fill}" stroke="${stroke}" stroke-width="0.8"/>`;
+    });
+  }
+  return `<svg class="tt-garland" viewBox="0 0 ${swags * w} 42" aria-hidden="true">`
+    + `<path d="${d}" fill="none" stroke="${wire}" stroke-width="1.6" stroke-linecap="round"/>${lights}</svg>`;
+}
+
+function xmasTreeSvg(color) {
+  const g1 = color ? '#2f8f46' : '#d6d6d6';
+  const g2 = color ? '#256f37' : '#bdbdbd';
+  const line = color ? 'none' : '#444444';
+  const trunk = color ? '#8b5a2b' : '#888888';
+  const star = color ? '#f4b400' : '#ffffff';
+  const balls = color ? ['#e63946', '#f4b400', '#3a86ff', '#e63946', '#f4b400'] : ['#ffffff', '#888888', '#ffffff', '#888888', '#ffffff'];
+  const pts = [[20, 17], [14, 26], [26, 25], [11, 36], [28, 35]];
+  return `<svg class="tt-tree" viewBox="0 0 40 50" aria-hidden="true">`
+    + `<rect x="17" y="42" width="6" height="7" rx="1" fill="${trunk}"/>`
+    + `<path d="M20 6 L33 24 H27 L36 38 H29 L38 44 H2 L11 38 H4 L13 24 H7 Z" fill="${g1}" stroke="${line}" stroke-width="1" stroke-linejoin="round"/>`
+    + `<path d="M20 6 L33 24 H27 L36 38 H29 L38 44 H20 Z" fill="${g2}" opacity="0.55"/>`
+    + pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2.1" fill="${balls[i]}" stroke="${line}" stroke-width="0.6"/>`).join('')
+    + `<path d="M20 0.5 L21.6 4.3 L25.6 4.5 L22.5 7 L23.6 10.8 L20 8.7 L16.4 10.8 L17.5 7 L14.4 4.5 L18.4 4.3 Z" fill="${star}" stroke="${color ? '#c9a227' : '#444444'}" stroke-width="0.6"/>`
+    + `</svg>`;
 }
 
 function teacherCols(s) {
@@ -6606,7 +6657,8 @@ function teacherTestPage(rows, s, subs, variantLabel) {
     body = teacherCard(cols, rows.map((r, i) => teacherRow(cols, r, i, total, s, false)));
   }
   return `
-  <div class="tt-page ${s.color ? 'tt-color' : 'tt-bw'}">
+  <div class="tt-page ${s.color ? 'tt-color' : 'tt-bw'}${teacher.xmas ? ' tt-xmas-page' : ''}">
+    ${teacher.xmas ? xmasGarlandSvg(s.color) : ''}
     ${teacherDocHeader(s, 'teacher_test_title', variantLabel, subs)}
     <div class="tt-meta">
       <span class="tt-meta-cell"><span class="tt-meta-label">${t('teacher_name').replace(/:$/, '')}</span></span>
@@ -6620,6 +6672,7 @@ function teacherTestPage(rows, s, subs, variantLabel) {
     <div class="tt-scorebar">
       <span class="tt-meta-cell"><span class="tt-meta-label">${t('teacher_score').replace(/:$/, '')}</span></span>
       <span class="tt-meta-cell"><span class="tt-meta-label">${t('teacher_grade').replace(/:$/, '')}</span></span>
+      ${teacher.xmas ? `<span class="tt-xmas-corner">${xmasTreeSvg(s.color)}${xmasTreeSvg(s.color)}${xmasTreeSvg(s.color)}</span>` : ''}
     </div>
     <div class="tt-foot">${t('teacher_footer')}</div>
   </div>`;
@@ -6656,7 +6709,8 @@ function teacherKeyPage(variants, s, subs) {
     return `${label ? `<h3 class="tt-key-variant">${t('teacher_variant', label)}</h3>` : ''}${card}`;
   }).join('');
   return `
-  <div class="tt-page tt-key ${s.color ? 'tt-color' : 'tt-bw'}">
+  <div class="tt-page tt-key ${s.color ? 'tt-color' : 'tt-bw'}${teacher.xmas ? ' tt-xmas-page' : ''}">
+    ${teacher.xmas ? xmasGarlandSvg(s.color) : ''}
     ${teacherDocHeader(s, 'teacher_key_title', null, subs)}
     <p class="tt-instr">${t('teacher_key_correct')}</p>
     ${blocks}
@@ -6681,6 +6735,62 @@ function teacherGenerate() {
   result.hidden = false;
   result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   track('teacher_test_generated', { type: s.type, verbs: String(Math.min(s.count, pool.length)) });
+}
+
+// Stažení testu jako PDF (testy všech variant + klíč v jednom souboru).
+// Každá .tt-page = jedna strana A4. Knihovny se načtou až po kliknutí.
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) {
+      const el = document.querySelector(`script[src="${src}"]`);
+      if (el.dataset.loaded) return resolve();
+      el.addEventListener('load', () => resolve());
+      el.addEventListener('error', () => reject(new Error('load ' + src)));
+      return;
+    }
+    const el = document.createElement('script');
+    el.src = src;
+    el.onload = () => { el.dataset.loaded = '1'; resolve(); };
+    el.onerror = () => reject(new Error('load ' + src));
+    document.head.appendChild(el);
+  });
+}
+
+async function teacherDownloadPdf() {
+  if (!teacher.pages) return;
+  const btn = $('#teacher-pdf');
+  const label = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = t('teacher_pdf_busy'); }
+  const box = document.createElement('div');
+  box.className = 'tt-pdf-render';
+  try {
+    await Promise.all([
+      loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+      loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+    ]);
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    box.innerHTML = teacher.pages.tests.join('') + teacher.pages.key;
+    document.body.appendChild(box);
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const pageW = 210, pageH = 297, margin = 10;
+    const maxW = pageW - 2 * margin, maxH = pageH - 2 * margin;
+    const pages = [...box.querySelectorAll('.tt-page')];
+    for (let i = 0; i < pages.length; i++) {
+      const canvas = await window.html2canvas(pages[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+      let w = maxW, h = (canvas.height / canvas.width) * w;
+      if (h > maxH) { h = maxH; w = (canvas.width / canvas.height) * h; }
+      if (i > 0) pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (pageW - w) / 2, margin, w, h);
+    }
+    pdf.save(t('teacher_pdf_filename') + '.pdf');
+    track('teacher_pdf_downloaded', { pages: String(pages.length) });
+  } catch (err) {
+    console.error('teacher pdf', err);
+    alert(t('teacher_pdf_error'));
+  } finally {
+    box.remove();
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  }
 }
 
 function teacherPrint(kind) {

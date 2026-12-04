@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="styles.css" />
   <!-- Jazykový pack — musí se načíst PŘED app.js (docs/i18n.md).
        ?v=N bumpni při každé změně packu (cache busting; stejný ?v patří do sw.js ASSETS). -->
-  <script src="lang/pl.js?v=28"></script>
+  <script src="lang/pl.js?v=29"></script>
   <!-- Privacy-friendly analytics by Plausible -->
   <script async src="https://plausible.io/js/pa-NrtAvvEOU7AQy_bMCdI_S.js"></script>
   <script>
@@ -661,9 +661,10 @@
             <div class="teacher-print-btns">
               <button id="teacher-print-test" class="btn btn-primary">🖨️ Wydrukuj test</button>
               <button id="teacher-print-key" class="btn btn-ghost">🖨️ Wydrukuj klucz</button>
+              <button id="teacher-pdf" class="btn btn-ghost">📄 Pobierz PDF</button>
               <button id="teacher-reshuffle" class="btn btn-ghost">🔀 Wymieszaj ponownie</button>
             </div>
-            <p class="teacher-print-hint">Podgląd testu — drukowanie odbywa się przez okno przeglądarki (zapis do PDF też działa).</p>
+            <p class="teacher-print-hint">Podgląd testu — wydrukuj go albo pobierz jako PDF (testy i klucz w jednym pliku).</p>
             <div id="teacher-preview" class="teacher-preview"></div>
           </div>
 
