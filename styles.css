@@ -6905,3 +6905,42 @@ body.dt-xmas .quiz-card { border-top: 4px solid #c62828; }
 @media (prefers-reduced-motion: reduce) {
   body.dt-xmas .dt-intro-icon, .dt-xmas-bye-santa, .dt-hohoho, .dt-countdown.is-santa .dt-countdown-num { animation: none; }
 }
+
+/* ---------- Vánoční kvíz: proužek na úvodu + vysvětlení ---------- */
+.xq-banner {
+  position: relative;
+  margin: 14px 0 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #c0392b 0%, #a3212b 55%, #1f7a4d 100%);
+  box-shadow: 0 6px 18px rgba(163, 33, 43, 0.28);
+  overflow: hidden;
+}
+.xq-banner::before {
+  content: '❄ ✦ ❄ ✦ ❄';
+  position: absolute; right: 44px; top: 4px;
+  color: rgba(255,255,255,.22); font-size: 0.8rem; letter-spacing: 6px; pointer-events: none;
+}
+.xq-open {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 12px 44px 12px 14px; background: none; border: 0; color: #fff;
+  text-align: left; cursor: pointer; font: inherit;
+}
+.xq-icon { font-size: 2rem; line-height: 1; flex: 0 0 auto; animation: xq-wiggle 3.5s ease-in-out infinite; }
+@keyframes xq-wiggle { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-12deg); } 96% { transform: rotate(10deg); } }
+.xq-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.xq-title { font-weight: 800; font-size: 1.02rem; }
+.xq-sub { font-size: 0.85rem; opacity: 0.92; }
+.xq-arrow { flex: 0 0 auto; font-size: 0.9rem; opacity: 0.85; }
+.xq-open:hover .xq-arrow { transform: translateX(3px); }
+.xq-x {
+  position: absolute; top: 6px; right: 6px; width: 28px; height: 28px;
+  border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff;
+  cursor: pointer; font-size: 0.8rem; line-height: 1;
+}
+.xq-x:hover { background: rgba(255,255,255,.3); }
+.xq-card .modal-sub { text-align: left; }
+.xq-points { list-style: none; padding: 0; margin: 4px 0 18px; text-align: left; display: grid; gap: 10px; }
+.xq-points li { background: var(--bg-soft, rgba(0,0,0,.035)); border-radius: 10px; padding: 9px 12px; font-size: 0.93rem; line-height: 1.4; }
+[data-theme="dark"] .xq-points li { background: rgba(255,255,255,.06); }
+.xq-card .guide-actions a.btn-primary { text-decoration: none; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .xq-icon { animation: none; } }

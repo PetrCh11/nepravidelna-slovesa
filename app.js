@@ -1064,6 +1064,16 @@ const TEXTS = {
     student: (n) => `${n} random · spot check`,
     hantec:  (n) => `${n} z fleku · prubnem to`,
   },
+  xq_banner_title: 'Vánoční kvíz v angličtině 🎄',
+  xq_banner_sub: { pro: '15 otázek o Vánocích ve světě · soutěž s ostatními', student: '15 otázek o Vánocích · zkus porazit ostatní!', hantec: '15 otázek o Vánocích · zkus porazit ostatní!' },
+  xq_modal_title: '🎄 Christmas Quiz',
+  xq_modal_lead: { pro: 'Vánoční kvíz v angličtině: 15 otázek o Vánocích ve světě. Proč máme stromeček z Německa, odkud se vzal Santa nebo co jedí Japonci k vánoční večeři?', student: 'Vánoční kvíz v angličtině: 15 otázek o Vánocích ve světě. Proč máme stromeček z Německa, odkud se vzal Santa nebo co jedí Japonci k vánoční večeři?', hantec: 'Vánoční kvíz v angličtině: 15 otázek o Vánocích ve světě. Proč máme stromeček z Německa, odkud se vzal Santa nebo co jedí Japonci k vánoční večeři?' },
+  xq_modal_p1: '🎨 V každé otázce je aspoň jedno <b>nepravidelné sloveso</b>, obarvené stejně jako v seznamu sloves. Klikni na něj a uvidíš všechny tři tvary.',
+  xq_modal_p2: '💡 Po každé otázce přijde krátká zajímavost a obrázek.',
+  xq_modal_p3: { pro: '🏆 Výsledek se zapíše do <b>veřejného žebříčku</b>, kde můžeš soupeřit s ostatními. Při stejném skóre rozhoduje čas.', student: '🏆 Tvůj výsledek se zapíše do <b>žebříčku</b> – změř se s ostatními! Při stejném skóre vyhrává rychlejší.', hantec: '🏆 Tvůj výsledek se zapíše do <b>žebříčku</b> – změř se s ostatními! Při stejném skóre vyhrává rychlejší.' },
+  xq_modal_go: 'Spustit kvíz 🎄',
+  xq_modal_board: '🏆 Žebříček',
+  xq_dismiss: 'Skrýt',
   try_title: { pro: 'Začni procvičovat', student: 'Pojď to zkusit!', hantec: 'Pojď to zkusit!' },
   try_sub: { pro: 'Začni první skupinou — stačí kliknout', student: 'První skupina tě navede, jen klikni', hantec: 'První skupina tě navede, jen klikni' },
   slaba_cold: 'Zatím není dost dat — udělej pár lekcí a vrať se. 🌱',
@@ -1949,6 +1959,7 @@ function renderLessonPicker() {
   renderSlabaMistaTile();
   renderTryAppTile();
   finalizePickerBanners();
+  renderXmasQuizBanner();
   renderTrialPill();
   renderProgressSendRow();
   const c = $('#lesson-groups');
@@ -4407,6 +4418,71 @@ function renderSlabaMistaTile() {
     startSlabaMista();
   });
   row.appendChild(tile);
+}
+
+// ---------- Vánoční kvíz /vanocni-kviz/ ----------
+// Sváteční proužek nad statistikami (jen CZ verze, jen ve vánoční sezóně,
+// dá se skrýt křížkem). Klik otevře krátké vysvětlení a odkaz do kvízu.
+const XQ_URL = '/vanocni-kviz/';
+function renderXmasQuizBanner() {
+  const picker = document.querySelector('.lesson-picker');
+  if (!picker) return;
+  let el = document.getElementById('xq-banner');
+  let hidden = false;
+  try { hidden = localStorage.getItem('xqBannerHidden') === '1'; } catch (_) {}
+  if (window.LANG_PACK || !isXmasSeason() || hidden) { el?.remove(); return; }
+  if (el) return;
+  el = document.createElement('div');
+  el.id = 'xq-banner';
+  el.className = 'xq-banner';
+  el.innerHTML = `
+    <button type="button" class="xq-open">
+      <span class="xq-icon" aria-hidden="true">🎅</span>
+      <span class="xq-text"><span class="xq-title">${t('xq_banner_title')}</span><span class="xq-sub">${t('xq_banner_sub')}</span></span>
+      <span class="xq-arrow" aria-hidden="true">▶</span>
+    </button>
+    <button type="button" class="xq-x" aria-label="${t('xq_dismiss')}" title="${t('xq_dismiss')}">✕</button>`;
+  const strip = picker.querySelector('#stats-strip');
+  picker.insertBefore(el, strip || picker.firstChild);
+  el.querySelector('.xq-open').addEventListener('click', () => { track('xmas_quiz_banner_clicked', {}); openXmasQuizModal(); });
+  el.querySelector('.xq-x').addEventListener('click', () => {
+    try { localStorage.setItem('xqBannerHidden', '1'); } catch (_) {}
+    track('xmas_quiz_banner_hidden', {});
+    el.remove();
+  });
+}
+function openXmasQuizModal() {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-backdrop';
+  wrap.setAttribute('role', 'dialog');
+  wrap.setAttribute('aria-modal', 'true');
+  wrap.setAttribute('aria-labelledby', 'xq-title');
+  wrap.innerHTML = `
+    <div class="modal xq-card">
+      <button class="modal-close" type="button" aria-label="×">×</button>
+      <div class="modal-emoji">🎄</div>
+      <h2 class="modal-title" id="xq-title">${t('xq_modal_title')}</h2>
+      <p class="modal-sub">${t('xq_modal_lead')}</p>
+      <ul class="xq-points">
+        <li>${t('xq_modal_p1')}</li>
+        <li>${t('xq_modal_p2')}</li>
+        <li>${t('xq_modal_p3')}</li>
+      </ul>
+      <div class="guide-actions">
+        <a class="btn btn-primary" href="${XQ_URL}" data-act="go">${t('xq_modal_go')}</a>
+        <a class="btn-link" href="${XQ_URL}#leaderboard" data-act="board">${t('xq_modal_board')}</a>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  document.addEventListener('keydown', onKey, true);
+  wrap.addEventListener('click', (e) => {
+    if (e.target === wrap || e.target.closest('.modal-close')) return close();
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act) track('xmas_quiz_modal_go', { to: act });
+  });
+  wrap.querySelector('[data-act="go"]').focus();
 }
 
 // First-visit nudge: a single "try the app" tile that lives in the same

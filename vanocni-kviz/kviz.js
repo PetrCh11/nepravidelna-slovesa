@@ -3,7 +3,7 @@
 // zajímavost, doplňující otázka s nepovinnou odpovědí) → … → výsledek →
 // odeslání na backend → veřejný žebříček. Rozdělaný kvíz se pamatuje
 // v localStorage, takže obnovení stránky nic nesmaže.
-import { QUIZ_ID, QUESTIONS } from './questions.js?v=3';
+import { QUIZ_ID, QUESTIONS, VERBS } from './questions.js?v=4';
 
 const BACKEND_URL = 'https://nepravidelna-slovesa-production.up.railway.app';
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -158,15 +158,27 @@ function progressBar() {
   return `<div class="progress"><span>Question ${st.idx + 1} / ${QUESTIONS.length}</span><span>⭐ ${score()}</span></div>
     <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>`;
 }
+// Otázka s obarvenými nepravidelnými slovesy: [[tvar|infinitiv]]
+function qHtml(text) {
+  return esc(text).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, form, inf) => {
+    const v = VERBS[inf];
+    if (!v) return form;
+    return `<span class="vb" style="--h:${v.h}" title="${v.f}" data-f="${v.f}" tabindex="0" role="button">${form}</span>`;
+  });
+}
+const VB_NOTE = '<p class="vb-note">🎨 <span class="vb" style="--h:0">Coloured words</span> are irregular verbs, in the same colours as in the <a href="/" target="_blank" rel="noopener">verb list</a>. Tap one to see its forms.</p>';
+
 function score() { return st.answers.reduce((s, a, i) => s + (a === QUESTIONS[i].answer ? 1 : 0), 0); }
 
 function renderQuestion() {
+  closeVb();
   const q = QUESTIONS[st.idx];
   app.innerHTML = `
     ${progressBar()}
     <section class="card qcard">
       <span class="topic">${esc(q.topic)}</span>
-      <h2 class="question">${esc(q.q)}</h2>
+      <h2 class="question">${qHtml(q.q)}</h2>
+      ${st.idx === 0 ? VB_NOTE : ''}
       <div class="options">
         ${q.options.map((o, i) => `<button class="opt-btn" type="button" data-l="${LETTERS[i]}"><span class="opt-l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}
       </div>
@@ -188,6 +200,7 @@ function answer(letter) {
 
 // ---------- Mezikrok ----------
 function renderInfo(fresh = false) {
+  closeVb();
   const q = QUESTIONS[st.idx];
   const mine = st.answers[st.idx];
   const ok = mine === q.answer;
@@ -197,7 +210,7 @@ function renderInfo(fresh = false) {
     ${progressBar()}
     <section class="card qcard">
       <span class="topic">${esc(q.topic)}</span>
-      <h2 class="question">${esc(q.q)}</h2>
+      <h2 class="question">${qHtml(q.q)}</h2>
       <div class="options is-done">
         ${q.options.map((o, i) => {
           const l = LETTERS[i];
@@ -344,6 +357,37 @@ function render() {
   if (st.phase === 'info') return renderInfo();
   return finish();
 }
+
+// Klepnutí na obarvené sloveso ukáže jeho tři tvary (bublina se drží uvnitř obrazovky)
+const vbPop = document.createElement('div');
+vbPop.className = 'vb-pop';
+vbPop.hidden = true;
+document.body.appendChild(vbPop);
+let vbOpen = null;
+function closeVb() { vbPop.hidden = true; vbOpen?.classList.remove('open'); vbOpen = null; }
+function openVb(el) {
+  closeVb();
+  vbOpen = el;
+  el.classList.add('open');
+  vbPop.textContent = el.dataset.f;
+  vbPop.style.setProperty('--h', el.style.getPropertyValue('--h'));
+  vbPop.hidden = false;
+  const r = el.getBoundingClientRect();
+  const w = vbPop.offsetWidth, h = vbPop.offsetHeight;
+  const left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  const top = r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8;
+  vbPop.style.left = `${left + window.scrollX}px`;
+  vbPop.style.top = `${top + window.scrollY}px`;
+}
+document.addEventListener('click', (e) => {
+  const vb = e.target.closest('.vb[data-f]');
+  if (vb && vb !== vbOpen) openVb(vb); else closeVb();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches?.('.vb[data-f]')) (e.target === vbOpen ? closeVb() : openVb(e.target));
+  if (e.key === 'Escape') closeVb();
+});
+window.addEventListener('scroll', closeVb, { passive: true });
 
 const sndBtn = document.getElementById('sound');
 sndBtn.textContent = soundBtnLabel();

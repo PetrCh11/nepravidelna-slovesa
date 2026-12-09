@@ -165,3 +165,28 @@ button.opt-btn:active { transform: scale(.99); }
 @media (prefers-reduced-motion: reduce) {
   .santa, .info.pop { animation: none; }
 }
+
+/* Nepravidelná slovesa v otázkách — barvy skupin jako v seznamu sloves */
+.vb {
+  position: relative;
+  color: hsl(var(--h) 65% 34%);
+  background: hsl(var(--h) 75% 93%);
+  border-bottom: 2px solid hsl(var(--h) 65% 45%);
+  border-radius: 6px 6px 2px 2px;
+  padding: 0 4px;
+  cursor: help;
+  white-space: nowrap;
+}
+.vb:focus-visible { outline: 2px solid hsl(var(--h) 65% 45%); outline-offset: 2px; }
+.vb.open { box-shadow: 0 0 0 2px hsl(var(--h) 65% 45%); }
+.vb-pop {
+  position: absolute; z-index: 50; max-width: calc(100vw - 16px);
+  background: #1d2329; color: #fff; font-size: 0.9rem; font-weight: 700;
+  padding: 7px 12px; border-radius: 9px; white-space: nowrap;
+  border-left: 4px solid hsl(var(--h) 70% 60%);
+  box-shadow: 0 6px 16px rgba(0,0,0,.25);
+  pointer-events: none;
+}
+.vb-note { font-size: 0.85rem; color: var(--muted); margin: -4px 0 14px; }
+.vb-note .vb { cursor: default; font-weight: 600; }
+.vb-note a { color: inherit; }

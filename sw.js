@@ -1,5 +1,5 @@
 // Simple cache-first service worker for offline PWA use
-const CACHE = 'slovesa-v264';
+const CACHE = 'slovesa-v265';
 const ASSETS = [
   './',
   './index.html',
