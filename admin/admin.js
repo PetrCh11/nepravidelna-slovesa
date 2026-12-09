@@ -173,6 +173,7 @@ function route() {
   if (mod === 'web') return renderWeb(main);
   if (mod === 'langs') return renderLangs(main);
   if (mod === 'schools') return renderSchools(main);
+  if (mod === 'quiz') return renderQuiz(main);
   if (mod === 'promo') return arg ? renderPromoDetail(main, decodeURIComponent(arg)) : renderPromo(main);
   return renderChat(main, arg ? decodeURIComponent(arg) : null);
 }
@@ -936,6 +937,71 @@ async function renderLangs(main) {
 // ---------- 🏫 Školní licence ----------
 const SCHOOL_ST = { new: ['Nová', 'tag-gold'], invoiced: ['Fakturováno', ''], paid: ['Zaplaceno', 'tag-ok'], cancelled: ['Zrušeno', 'tag-hot'] };
 let schoolFilter = 'open';
+// ---------- 🎄 Kvíz (ucseslovesa.cz/vanocni-kviz/) ----------
+const QUIZ_ID = 'xmas2026';
+let quizData = null;
+let quizView = 'board';
+async function renderQuiz(main) {
+  main.innerHTML = `
+    <section class="pane full-pane">
+      <header class="pane-head"><h1>🎄 Vánoční kvíz</h1>
+        <div class="row-gap"><a class="small" href="/vanocni-kviz/" target="_blank" rel="noopener">Stránka kvízu ↗</a><button class="btn btn-ghost btn-sm" id="qz-refresh" title="Načíst znovu">↻</button></div></header>
+      <div class="wrap">
+        <div class="seg" id="qz-view" style="margin-bottom:12px"><button data-v="board">Žebříček</button><button data-v="notes">Odpovědi studentů</button><button data-v="all">Všechny pokusy</button></div>
+        <div id="qz-list"><div class="muted">Načítám…</div></div>
+      </div>
+    </section>`;
+  $('#qz-refresh').addEventListener('click', () => drawQuiz(true));
+  const seg = $('#qz-view');
+  const sync = () => seg.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.v === quizView));
+  sync();
+  seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; quizView = b.dataset.v; sync(); drawQuiz(false); });
+  drawQuiz(true);
+}
+async function drawQuiz(reload) {
+  const box = $('#qz-list');
+  if (!box) return;
+  if (reload || !quizData) {
+    try { quizData = await api(`/admin/quiz/${QUIZ_ID}`); } catch (e) { box.innerHTML = `<div class="muted">Nepodařilo se načíst (${esc(e.data?.detail || e.message)}).</div>`; return; }
+  }
+  const all = quizData.results;
+  const counted = all.filter((r) => r.counted);
+  const secs = (n) => (n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')} min` : `${n} s`);
+  const avg = counted.length ? (counted.reduce((a, r) => a + r.score, 0) / counted.length).toFixed(1) : '–';
+  const withNotes = all.filter((r) => (r.notes || []).some((n) => n && n.trim()));
+  const head = `<div class="kpis kpis-sm" style="margin-bottom:12px">
+      <div class="kpi"><div class="kpi-lbl">Hráčů v žebříčku</div><div class="kpi-val">${counted.length}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Všech pokusů</div><div class="kpi-val">${all.length}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Průměr bodů</div><div class="kpi-val">${avg} / 15</div></div>
+      <div class="kpi"><div class="kpi-lbl">S odpověďmi</div><div class="kpi-val">${withNotes.length}</div></div>
+    </div>`;
+  if (!all.length) { box.innerHTML = head + '<article class="card"><p class="muted">Zatím nikdo kvíz nedokončil.</p></article>'; return; }
+  if (quizView === 'notes') {
+    box.innerHTML = head + withNotes.map((r) => `<article class="card">
+      <div class="card-head"><h2>${esc(r.name)} ${r.cls ? `<span class="tag">${esc(r.cls)}</span>` : ''}</h2><div class="small muted">${r.score}/${r.total} · ${fmtTime(r.createdAt)}${r.counted ? '' : ' · cvičný pokus'}</div></div>
+      ${(r.notes || []).map((n, i) => (n && n.trim() ? `<p class="small" style="margin:6px 0"><span class="muted">Q${i + 1}:</span> ${nl2br(n)}</p>` : '')).join('')}
+    </article>`).join('');
+    return;
+  }
+  const rows = (quizView === 'board'
+    ? counted.slice().sort((a, b) => b.score - a.score || a.seconds - b.seconds || a.createdAt - b.createdAt)
+    : all);
+  box.innerHTML = head + `<article class="card"><div style="overflow-x:auto"><table class="qz-table">
+    <thead><tr><th>#</th><th>Jméno</th><th>Třída</th><th>Body</th><th>Čas</th><th>Kdy</th><th></th></tr></thead>
+    <tbody>${rows.map((r, i) => `<tr class="${r.hidden ? 'is-hidden' : ''}">
+      <td>${quizView === 'board' ? i + 1 : ''}</td><td>${esc(r.name)}${r.counted ? '' : ' <span class="muted small">(cvičně)</span>'}</td><td>${esc(r.cls || '')}</td>
+      <td><strong>${r.score}</strong>/${r.total}</td><td>${secs(r.seconds)}</td><td class="small muted">${fmtTime(r.createdAt)}</td>
+      <td>${r.counted ? `<button class="btn-link small" data-hide="${esc(r.id)}" data-h="${r.hidden ? '0' : '1'}">${r.hidden ? 'Zobrazit' : 'Skrýt'}</button>` : ''}</td></tr>`).join('')}</tbody>
+  </table></div><p class="small muted" style="margin:8px 0 0">„Skrýt“ schová nevhodnou přezdívku z veřejného žebříčku.</p></article>`;
+  box.querySelectorAll('[data-hide]').forEach((b) => b.addEventListener('click', async () => {
+    try {
+      await api(`/admin/quiz/result/${encodeURIComponent(b.dataset.hide)}`, { method: 'POST', body: { hidden: b.dataset.h === '1' } });
+      toast(b.dataset.h === '1' ? 'Skryto z žebříčku' : 'Zobrazeno v žebříčku', 'ok');
+      drawQuiz(true);
+    } catch (e) { toast('Nepodařilo se: ' + (e.data?.error || e.message), 'error'); }
+  }));
+}
+
 async function renderSchools(main) {
   main.innerHTML = `
     <section class="pane full-pane">

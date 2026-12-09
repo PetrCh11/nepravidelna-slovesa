@@ -18,6 +18,7 @@ import { sendEmail, welcomeEmail, normalizeLang } from './email.js';
 import { registerSupportRoutes } from './support.js';
 import { registerStatsRoutes } from './admin-stats.js';
 import { registerSchoolRoutes } from './school.js';
+import { registerQuizRoutes } from './quiz.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -457,8 +458,9 @@ app.post('/report-error', async (req, res) => {
 const { requireAdmin, pushAll } = registerSupportRoutes(app, { db, admin, sendEmail });
 registerStatsRoutes(app, { db, admin, stripe, requireAdmin, svcAcc, express_text: () => express.text({ type: '*/*', limit: '1kb' }) });
 registerSchoolRoutes(app, { db, requireAdmin, sendEmail, pushAll });
+registerQuizRoutes(app, { db, requireAdmin });
 
-app.get('/health', (_req, res) => res.json({ ok: true, ts: Date.now(), welcomeLangs: ['cs', 'pl'], errorReports: true, supportChat: true, dupGuard: true, xmasSale: { start: XMAS_SALE.start, end: XMAS_SALE.end, active: !!xmasCouponFor(Object.keys(XMAS_SALE.coupons)[0]) } }));
+app.get('/health', (_req, res) => res.json({ ok: true, ts: Date.now(), welcomeLangs: ['cs', 'pl'], errorReports: true, supportChat: true, dupGuard: true, quiz: true, xmasSale: { start: XMAS_SALE.start, end: XMAS_SALE.end, active: !!xmasCouponFor(Object.keys(XMAS_SALE.coupons)[0]) } }));
 
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`Slovesa backend listening on :${port}`));

@@ -1,0 +1,137 @@
+// Samostatné interaktivní kvízy (první: vánoční kvíz na ucseslovesa.cz/vanocni-kviz/).
+// Studenti kvíz dělají kdykoli, výsledky se ukládají do Firestore `quizResults`
+// a skládají veřejný žebříček (jen přezdívka, třída, body, čas). Odpovědi na
+// doplňující otázky vidí jen admin.
+//
+// Do žebříčku se počítá jen PRVNÍ pokus z daného zařízení (clientId z
+// localStorage) — po každé otázce se ukáže správná odpověď, takže další pokus
+// už není férový. Další pokusy se uloží jako cvičné (counted: false).
+//
+// Endpointy:
+//   POST /quiz/:quizId/submit        veřejné  { name, cls, answers[], notes[], seconds, clientId }
+//   GET  /quiz/:quizId/leaderboard   veřejné
+//   GET  /admin/quiz/:quizId         admin    všechny pokusy vč. odpovědí
+//   POST /admin/quiz/result/:id      admin    { hidden } — skrýt nevhodnou přezdívku z žebříčku
+
+// Klíč správných odpovědí — skóre počítá server, ne prohlížeč.
+const QUIZZES = {
+  xmas2026: { key: 'BACBDBACCBBCACA', title: 'Christmas Quiz 2026' },
+};
+
+const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+const clipNote = (v, n) => String(v ?? '').replace(/\r/g, '').trim().slice(0, n);
+
+export function registerQuizRoutes(app, { db, requireAdmin }) {
+  const results = db.collection('quizResults');
+
+  // Školy chodí často z jedné IP (celá třída za NATem) → štědrý limit.
+  const hits = new Map();
+  const allow = (ip) => {
+    const now = Date.now();
+    const recent = (hits.get(ip) || []).filter((t) => now - t < 3600000);
+    if (recent.length >= 120) { hits.set(ip, recent); return false; }
+    recent.push(now); hits.set(ip, recent);
+    if (hits.size > 5000) hits.clear();
+    return true;
+  };
+
+  // Krátká cache žebříčku, ať třída, která dokončí naráz, nezatíží Firestore.
+  const boardCache = new Map(); // quizId → { at, data }
+  async function leaderboard(quizId) {
+    const c = boardCache.get(quizId);
+    if (c && Date.now() - c.at < 20000) return c.data;
+    const snap = await results.where('quizId', '==', quizId).where('counted', '==', true).limit(3000).get();
+    const rows = snap.docs.map((d) => d.data()).filter((r) => !r.hidden)
+      .map((r) => ({ name: r.name, cls: r.cls || '', score: r.score, total: r.total, seconds: r.seconds, at: r.createdAt, rid: r.rid }));
+    rows.sort((a, b) => b.score - a.score || a.seconds - b.seconds || a.at - b.at);
+    const data = { total: rows.length, rows: rows.slice(0, 300) };
+    boardCache.set(quizId, { at: Date.now(), data });
+    return data;
+  }
+
+  app.post('/quiz/:quizId/submit', async (req, res) => {
+    const quiz = QUIZZES[req.params.quizId];
+    if (!quiz) return res.status(404).json({ error: 'unknown_quiz' });
+    const b = req.body || {};
+    if (b.website) return res.json({ ok: true }); // honeypot
+    const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
+    if (!allow(ip)) return res.status(429).json({ error: 'rate_limited' });
+
+    const name = clip(b.name, 30);
+    const cls = clip(b.cls, 20);
+    const clientId = clip(b.clientId, 40).replace(/[^a-zA-Z0-9_-]/g, '');
+    const answers = Array.isArray(b.answers) ? b.answers.slice(0, quiz.key.length).map((a) => clip(a, 1).toUpperCase()) : [];
+    if (!name || clientId.length < 8 || answers.length !== quiz.key.length) return res.status(400).json({ error: 'missing_fields' });
+    const notes = Array.isArray(b.notes) ? b.notes.slice(0, quiz.key.length).map((n) => clipNote(n, 600)) : [];
+    const seconds = Math.max(1, Math.min(24 * 3600, Math.round(Number(b.seconds) || 0)));
+    const score = answers.reduce((s, a, i) => s + (a === quiz.key[i] ? 1 : 0), 0);
+    const rid = Math.random().toString(36).slice(2, 10);
+    const doc = {
+      quizId: req.params.quizId, name, cls, clientId, answers, notes, score,
+      total: quiz.key.length, seconds, createdAt: Date.now(), rid, hidden: false,
+    };
+    try {
+      // První pokus ze zařízení → pevné id; když už existuje, uloží se jako cvičný.
+      let counted = true;
+      try {
+        await results.doc(`${doc.quizId}_${clientId}`).create({ ...doc, counted: true });
+      } catch (e) {
+        if (e.code !== 6 && !/already exists/i.test(e.message || '')) throw e;
+        counted = false;
+        await results.add({ ...doc, counted: false });
+      }
+      boardCache.delete(doc.quizId);
+      let rank = null;
+      let of = null;
+      if (counted) {
+        const board = await leaderboard(doc.quizId);
+        const i = board.rows.findIndex((r) => r.rid === rid);
+        rank = i >= 0 ? i + 1 : null;
+        of = board.total;
+      }
+      res.json({ ok: true, score, total: doc.total, counted, rank, of, rid });
+    } catch (e) {
+      console.error('Quiz submit failed:', e);
+      res.status(500).json({ error: 'failed' });
+    }
+  });
+
+  app.get('/quiz/:quizId/leaderboard', async (req, res) => {
+    if (!QUIZZES[req.params.quizId]) return res.status(404).json({ error: 'unknown_quiz' });
+    try {
+      res.set('Cache-Control', 'public, max-age=15');
+      res.json(await leaderboard(req.params.quizId));
+    } catch (e) {
+      console.error('Quiz leaderboard failed:', e);
+      res.status(500).json({ error: 'failed' });
+    }
+  });
+
+  // ---------- Admin ----------
+  app.get('/admin/quiz/:quizId', async (req, res) => {
+    if (!(await requireAdmin(req, res))) return;
+    try {
+      const snap = await results.where('quizId', '==', req.params.quizId).limit(5000).get();
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
+      res.json({ results: list, key: QUIZZES[req.params.quizId]?.key || null });
+    } catch (e) {
+      console.error('Admin quiz failed:', e);
+      res.status(500).json({ error: 'failed', detail: e.message });
+    }
+  });
+
+  app.post('/admin/quiz/result/:id', async (req, res) => {
+    if (!(await requireAdmin(req, res))) return;
+    try {
+      const ref = results.doc(req.params.id);
+      const d = await ref.get();
+      if (!d.exists) return res.status(404).json({ error: 'not_found' });
+      await ref.update({ hidden: !!req.body?.hidden });
+      boardCache.delete(d.data().quizId);
+      res.json({ ok: true });
+    } catch (e) {
+      console.error('Admin quiz hide failed:', e);
+      res.status(500).json({ error: 'failed' });
+    }
+  });
+}

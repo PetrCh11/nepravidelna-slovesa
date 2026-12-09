@@ -1,0 +1,318 @@
+// Christmas Quiz — samostatná stránka ucseslovesa.cz/vanocni-kviz/
+// Průběh: start (přezdívka + třída) → otázka → mezikrok (správná odpověď,
+// zajímavost, doplňující otázka s nepovinnou odpovědí) → … → výsledek →
+// odeslání na backend → veřejný žebříček. Rozdělaný kvíz se pamatuje
+// v localStorage, takže obnovení stránky nic nesmaže.
+import { QUIZ_ID, QUESTIONS } from './questions.js?v=1';
+
+const BACKEND_URL = 'https://nepravidelna-slovesa-production.up.railway.app';
+const LETTERS = ['A', 'B', 'C', 'D'];
+const KEY_STATE = `quiz:${QUIZ_ID}:state`;
+const KEY_CLIENT = `quiz:${QUIZ_ID}:client`;
+const KEY_DONE = `quiz:${QUIZ_ID}:done`;
+const KEY_PROFILE = `quiz:${QUIZ_ID}:profile`;
+
+const app = document.getElementById('app');
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const load = (k, d = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromý režim */ } };
+const track = (name, props) => { try { window.plausible?.(name, props ? { props } : undefined); } catch { /* nevadí */ } };
+
+function clientId() {
+  let id = load(KEY_CLIENT);
+  if (!id) {
+    id = (crypto.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^a-zA-Z0-9_-]/g, '');
+    save(KEY_CLIENT, id);
+  }
+  return id;
+}
+
+// ---------- Stav ----------
+let st = load(KEY_STATE);
+let qStartedAt = 0; // kdy se ukázala aktuální otázka (čas se měří jen na otázkách)
+
+function persist() { save(KEY_STATE, st); }
+function reset() { st = null; localStorage.removeItem(KEY_STATE); }
+
+// Vánoční řetěz se světýlky (SVG, roztáhne se na šířku karty)
+function garland() {
+  const colors = ['#e53935', '#fbc02d', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa'];
+  let path = 'M0 8';
+  let bulbs = '';
+  for (let i = 0; i < 12; i++) {
+    const x = i * 60;
+    path += ` Q${x + 30} 30 ${x + 60} 8`;
+    [15, 30, 45].forEach((d, k) => {
+      const bx = x + d;
+      const t = d / 60;
+      const by = (1 - t) * (1 - t) * 8 + 2 * t * (1 - t) * 30 + t * t * 8;
+      const c = colors[(i * 3 + k) % colors.length];
+      bulbs += `<rect x="${bx - 2}" y="${by - 1}" width="4" height="4" fill="#5d4037"/><ellipse cx="${bx}" cy="${by + 8}" rx="5" ry="7" fill="${c}"/>`;
+    });
+  }
+  return `<svg viewBox="0 0 720 46" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="#2e7d32" stroke-width="2.5"/>${bulbs}</svg>`;
+}
+
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+  return m ? `${m}:${String(s).padStart(2, '0')} min` : `${s} s`;
+}
+
+// ---------- Úvod ----------
+function renderStart() {
+  const done = load(KEY_DONE);
+  const prof = load(KEY_PROFILE, {});
+  app.innerHTML = `
+    <section class="card hero">
+      <div class="garland">${garland()}</div>
+      <div class="santa" aria-hidden="true">🎅</div>
+      <p class="bubble"><strong>Ho ho ho!</strong> Ready for my Christmas quiz?</p>
+      <h1>Christmas Quiz</h1>
+      <p class="lede">15 questions about Christmas around the world: traditions, history, music, food and business.
+        After every answer you'll learn something new and get a question to think about.</p>
+      <ul class="facts">
+        <li>🎯 1 point for each correct answer</li>
+        <li>⏱️ Time counts only while you answer the questions</li>
+        <li>🏆 Your result goes to the leaderboard</li>
+      </ul>
+      ${done ? `<p class="note">You've already finished the quiz on this device (${done.score}/${done.total}). You can play again for fun, but only your first try counts in the leaderboard.</p>` : ''}
+      <form id="start-form" class="start-form" autocomplete="off">
+        <label>Your name or nickname
+          <input id="f-name" maxlength="30" required placeholder="e.g. Tom K." value="${esc(prof.name || '')}" />
+        </label>
+        <label>Class <span class="opt">(optional)</span>
+          <input id="f-cls" maxlength="20" placeholder="e.g. 8.B" value="${esc(prof.cls || '')}" />
+        </label>
+        <input type="text" id="f-web" name="website" class="hp" tabindex="-1" aria-hidden="true" />
+        <p class="small muted">Jméno uvidí všichni v žebříčku — stačí křestní jméno nebo přezdívka.</p>
+        <button class="btn btn-go" type="submit">Start the quiz 🎄</button>
+      </form>
+    </section>`;
+  document.getElementById('start-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('f-name').value.trim();
+    const cls = document.getElementById('f-cls').value.trim();
+    if (!name) return;
+    save(KEY_PROFILE, { name, cls });
+    st = { name, cls, idx: 0, phase: 'q', answers: [], notes: [], seconds: 0, startedAt: Date.now(), practice: !!done, hp: document.getElementById('f-web').value };
+    persist();
+    track('xmas_quiz_started', { practice: done ? 'yes' : 'no' });
+    render();
+  });
+}
+
+// ---------- Otázka ----------
+function progressBar() {
+  const pct = Math.round((st.idx / QUESTIONS.length) * 100);
+  return `<div class="progress"><span>Question ${st.idx + 1} / ${QUESTIONS.length}</span><span>⭐ ${score()}</span></div>
+    <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>`;
+}
+function score() { return st.answers.reduce((s, a, i) => s + (a === QUESTIONS[i].answer ? 1 : 0), 0); }
+
+function renderQuestion() {
+  const q = QUESTIONS[st.idx];
+  app.innerHTML = `
+    ${progressBar()}
+    <section class="card qcard">
+      <span class="topic">${esc(q.topic)}</span>
+      <h2 class="question">${esc(q.q)}</h2>
+      <div class="options">
+        ${q.options.map((o, i) => `<button class="opt-btn" type="button" data-l="${LETTERS[i]}"><span class="opt-l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}
+      </div>
+    </section>`;
+  qStartedAt = performance.now();
+  app.querySelectorAll('.opt-btn').forEach((b) => b.addEventListener('click', () => answer(b.dataset.l)));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function answer(letter) {
+  if (st.phase !== 'q') return;
+  st.seconds += Math.max(0, (performance.now() - qStartedAt) / 1000);
+  st.answers[st.idx] = letter;
+  st.phase = 'info';
+  persist();
+  renderInfo(true);
+}
+
+// ---------- Mezikrok ----------
+function renderInfo(fresh = false) {
+  const q = QUESTIONS[st.idx];
+  const mine = st.answers[st.idx];
+  const ok = mine === q.answer;
+  const right = q.options[LETTERS.indexOf(q.answer)];
+  const last = st.idx === QUESTIONS.length - 1;
+  app.innerHTML = `
+    ${progressBar()}
+    <section class="card qcard">
+      <span class="topic">${esc(q.topic)}</span>
+      <h2 class="question">${esc(q.q)}</h2>
+      <div class="options is-done">
+        ${q.options.map((o, i) => {
+          const l = LETTERS[i];
+          const cls = l === q.answer ? 'is-right' : l === mine ? 'is-wrong' : '';
+          return `<div class="opt-btn ${cls}"><span class="opt-l">${l}</span><span>${esc(o)}</span></div>`;
+        }).join('')}
+      </div>
+    </section>
+    <section class="card info ${ok ? 'info-ok' : 'info-bad'} ${fresh ? 'pop' : ''}">
+      <p class="verdict">${ok ? '🎉 Correct!' : `❌ Not quite. The answer is <strong>${q.answer} – ${esc(right)}</strong>.`}</p>
+      <h3>💡 Did you know?</h3>
+      <p>${esc(q.fact)}</p>
+      <h3>💬 Let's think about it</h3>
+      <p class="discuss">${esc(q.discuss)}</p>
+      <label class="note-lbl" for="note">Your answer in English <span class="opt">(optional, 1–2 sentences)</span></label>
+      <textarea id="note" rows="3" maxlength="600" placeholder="I think…">${esc(st.notes[st.idx] || '')}</textarea>
+      <button class="btn btn-go" id="next" type="button">${last ? 'See my result 🎁' : 'Next question →'}</button>
+    </section>`;
+  const note = document.getElementById('note');
+  note.addEventListener('input', () => { st.notes[st.idx] = note.value; persist(); });
+  document.getElementById('next').addEventListener('click', () => {
+    st.notes[st.idx] = note.value.trim();
+    if (last) { st.phase = 'end'; persist(); finish(); return; }
+    st.idx += 1;
+    st.phase = 'q';
+    persist();
+    renderQuestion();
+  });
+  if (fresh) document.querySelector('.info').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- Výsledek ----------
+async function finish() {
+  const s = score();
+  const total = QUESTIONS.length;
+  const msg = s === total ? 'Perfect! You are definitely on the nice list! 🌟'
+    : s >= 12 ? 'Excellent! Santa is impressed. 🦌'
+      : s >= 8 ? 'Well done! Not bad at all. 🎁'
+        : 'Good try! Now you know lots of new Christmas facts. ☃️';
+  app.innerHTML = `
+    <section class="card hero result">
+      <div class="garland">${garland()}</div>
+      <div class="santa" aria-hidden="true">🎅</div>
+      <p class="bubble"><strong>Ho ho ho!</strong> ${msg}</p>
+      <div class="big-score">${s} <small>/ ${total}</small></div>
+      <p class="muted">Time on questions: ${fmtTime(st.seconds)}</p>
+      <div id="submit-box" class="submit-box"><p class="muted">Saving your result… ⏳</p></div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="again" type="button">Play again</button>
+        <a class="btn btn-ghost" href="/">Practise irregular verbs →</a>
+      </div>
+    </section>
+    <section class="card" id="board-card"><h2>🏆 Leaderboard</h2><div id="board"><p class="muted">Loading…</p></div></section>`;
+  document.getElementById('again').addEventListener('click', () => { reset(); renderStart(); });
+  track('xmas_quiz_finished', { score: String(s), practice: st.practice ? 'yes' : 'no' });
+  await submit();
+}
+
+async function submit() {
+  const box = document.getElementById('submit-box');
+  if (st.submitted) { showSubmitted(st.submitted); loadBoard(st.submitted.rid); return; }
+  try {
+    const r = await fetch(`${BACKEND_URL}/quiz/${QUIZ_ID}/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: st.name, cls: st.cls, answers: st.answers, notes: st.notes,
+        seconds: Math.round(st.seconds), clientId: clientId(), website: st.hp || '',
+      }),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    st.submitted = data;
+    persist();
+    if (data.counted) save(KEY_DONE, { score: data.score, total: data.total, at: Date.now() });
+    showSubmitted(data);
+    loadBoard(data.rid);
+  } catch (e) {
+    box.innerHTML = `<p class="note">We couldn't save your result (no connection?).</p><button class="btn btn-go" id="retry" type="button">Try again</button>`;
+    document.getElementById('retry').addEventListener('click', () => { box.innerHTML = '<p class="muted">Saving… ⏳</p>'; submit(); });
+    loadBoard(null);
+  }
+}
+
+function showSubmitted(d) {
+  const box = document.getElementById('submit-box');
+  if (!box) return;
+  box.innerHTML = d.counted
+    ? `<p class="rank">You are <strong>#${d.rank || '?'}</strong> of ${d.of || '?'} players 🏆</p>`
+    : '<p class="note">Saved as a practice round — only your first try counts in the leaderboard.</p>';
+}
+
+// ---------- Žebříček ----------
+let boardData = null;
+let boardCls = '';
+async function loadBoard(myRid) {
+  const el = document.getElementById('board');
+  if (!el) return;
+  try {
+    const r = await fetch(`${BACKEND_URL}/quiz/${QUIZ_ID}/leaderboard`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    boardData = await r.json();
+  } catch {
+    el.innerHTML = '<p class="muted">The leaderboard is not available right now.</p>';
+    return;
+  }
+  drawBoard(myRid ?? st?.submitted?.rid ?? null);
+}
+
+function drawBoard(myRid) {
+  const el = document.getElementById('board');
+  if (!el || !boardData) return;
+  const classes = [...new Set(boardData.rows.map((r) => r.cls).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'cs'));
+  const rows = boardData.rows.filter((r) => !boardCls || r.cls === boardCls);
+  if (!boardData.rows.length) { el.innerHTML = '<p class="muted">Nobody has finished the quiz yet. Be the first! 🎄</p>'; return; }
+  const medal = (i) => (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1 + '.');
+  el.innerHTML = `
+    ${classes.length > 1 ? `<label class="cls-filter">Class: <select id="cls-sel"><option value="">All classes</option>${classes.map((c) => `<option ${c === boardCls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>` : ''}
+    <div class="table-wrap"><table class="board">
+      <thead><tr><th>#</th><th>Name</th><th>Class</th><th>Score</th><th>Time</th></tr></thead>
+      <tbody>${rows.map((r, i) => `<tr class="${r.rid && r.rid === myRid ? 'is-me' : ''}">
+        <td class="rk">${medal(i)}</td><td>${esc(r.name)}</td><td>${esc(r.cls)}</td>
+        <td><strong>${r.score}</strong>/${r.total}</td><td>${fmtTime(r.seconds)}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="small muted">${boardData.total} players · same score → faster time wins</p>`;
+  document.getElementById('cls-sel')?.addEventListener('change', (e) => { boardCls = e.target.value; drawBoard(myRid); });
+  el.querySelector('tr.is-me')?.scrollIntoView({ block: 'nearest' });
+}
+
+function renderBoardOnly() {
+  app.innerHTML = `
+    <section class="card" id="board-card"><h2>🏆 Leaderboard</h2><div id="board"><p class="muted">Loading…</p></div>
+    <div class="actions"><button class="btn btn-go" id="back" type="button">${st ? 'Back to the quiz' : 'Start the quiz 🎄'}</button></div></section>`;
+  document.getElementById('back').addEventListener('click', () => { history.replaceState(null, '', location.pathname); render(); });
+  loadBoard(null);
+}
+
+// ---------- Router ----------
+function render() {
+  if (location.hash === '#leaderboard') return renderBoardOnly();
+  if (!st) return renderStart();
+  if (st.phase === 'q') return renderQuestion();
+  if (st.phase === 'info') return renderInfo();
+  return finish();
+}
+
+document.getElementById('open-board').addEventListener('click', () => {
+  history.replaceState(null, '', '#leaderboard');
+  renderBoardOnly();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+window.addEventListener('hashchange', render);
+
+// Sníh
+(() => {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.querySelector('.snow');
+  for (let i = 0; i < 28; i++) {
+    const f = document.createElement('span');
+    f.textContent = Math.random() < 0.3 ? '❄' : '•';
+    f.style.left = Math.random() * 100 + '%';
+    f.style.animationDuration = 8 + Math.random() * 10 + 's';
+    f.style.animationDelay = -Math.random() * 18 + 's';
+    f.style.fontSize = 8 + Math.random() * 10 + 'px';
+    f.style.opacity = 0.35 + Math.random() * 0.5;
+    layer.appendChild(f);
+  }
+})();
+
+render();

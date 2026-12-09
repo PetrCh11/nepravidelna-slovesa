@@ -5801,6 +5801,8 @@ body.theme-dark .streak-info-badge {
     page-break-after: always;
   }
   #print-area .tt-page:last-child { page-break-after: auto; }
+  /* Řetěz má záporný horní okraj — v tisku by vylezl na konec předchozí stránky */
+  #print-area .tt-garland { margin-top: 0; }
   #print-area .tt-row, #print-area .tt-card-head, #print-area .tt-choice-row { break-inside: avoid; }
   @page { margin: 13mm 12mm; }
 }

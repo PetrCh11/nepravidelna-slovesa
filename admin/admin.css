@@ -365,3 +365,9 @@ code { background: var(--panel2); padding: 1px 6px; border-radius: 6px; font-siz
 .sch-card { margin-bottom: 10px; }
 .sch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; font-size: 0.9rem; }
 @media (max-width: 720px) { .sch-grid { grid-template-columns: 1fr; } }
+
+/* 🎄 Kvíz */
+.qz-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.qz-table th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .05em; opacity: .65; padding: 6px 8px; }
+.qz-table td { padding: 7px 8px; border-top: 1px solid rgba(127,127,127,.18); }
+.qz-table tr.is-hidden td { opacity: .45; text-decoration: line-through; }
