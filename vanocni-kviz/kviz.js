@@ -291,11 +291,13 @@ function renderInfo(fresh = false) {
       <p class="verdict">${ok ? '🎉 Correct!' : `❌ Not quite. The answer is <strong>${q.answer} – ${esc(right)}</strong>.`}</p>
       <h3>💡 Did you know?</h3>
       <div class="fact-row${q.image ? ' has-img' : ''}">
-        <p>${esc(q.fact)}</p>
+        <div class="fact-text">
+          <p>${esc(q.fact)}</p>
+          <h3>💬 Let's think about it</h3>
+          <p class="discuss">${esc(q.discuss)}</p>
+        </div>
         ${q.image ? `<figure class="fact-img"><img src="${esc(q.image.src)}" alt="${esc(q.image.alt)}" width="140" loading="lazy" /><figcaption>${esc(q.image.caption)}</figcaption></figure>` : ''}
       </div>
-      <h3>💬 Let's think about it</h3>
-      <p class="discuss">${esc(q.discuss)}</p>
       <label class="note-lbl" for="note">Your answer in English <span class="opt">(optional, 1–2 sentences)</span></label>
       <textarea id="note" rows="3" maxlength="600" placeholder="I think…">${esc(st.notes[st.idx] || '')}</textarea>
       <button class="btn btn-go" id="next" type="button">${last ? 'See my result 🎁' : 'Next question →'}</button>
