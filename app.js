@@ -1068,7 +1068,7 @@ const TEXTS = {
   xq_banner_sub: { pro: '15 otázek o Vánocích ve světě · soutěž s ostatními', student: '15 otázek o Vánocích · zkus porazit ostatní!', hantec: '15 otázek o Vánocích · zkus porazit ostatní!' },
   xq_modal_title: '🎄 Christmas Quiz',
   xq_modal_lead: 'Vánoční kvíz v angličtině: 15 otázek o Vánocích ve světě. Odkud se vzal vánoční stromeček, kdo byl skutečný svatý Mikuláš nebo která píseň zazněla jako první ve vesmíru?',
-  xq_modal_p1: '✍️ V každé otázce nejdřív <b>doplníš nepravidelné sloveso</b> (česká nápověda je v závorce) a klikneš na ✓. Nevíš? Klikni na ✓ a sloveso se doplní samo. Za slovesa se body nedávají, je to jen trénink.',
+  xq_modal_p1: '✍️ V každé otázce nejdřív <b>doplníš nepravidelné sloveso</b> (česká nápověda je v závorce) a klikneš na ✓. Nevíš? Klikni na ✓ a sloveso se doplní samo. Za každé správně napsané sloveso dostaneš <b>+0,1 bodu</b>.',
   xq_modal_p2: '💡 Po každé otázce přijde krátká zajímavost a obrázek.',
   xq_modal_p3: { pro: '🏆 Výsledek se zapíše do <b>veřejného žebříčku</b>, kde můžeš soupeřit s ostatními. Při stejném skóre rozhoduje čas.', student: '🏆 Tvůj výsledek se zapíše do <b>žebříčku</b> – změř se s ostatními! Při stejném skóre vyhrává rychlejší.', hantec: '🏆 Tvůj výsledek se zapíše do <b>žebříčku</b> – změř se s ostatními! Při stejném skóre vyhrává rychlejší.' },
   xq_modal_go: 'Spustit kvíz 🎄',

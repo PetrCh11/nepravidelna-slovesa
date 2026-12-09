@@ -126,12 +126,12 @@ function renderStart() {
       <p class="lede">15 questions about Christmas around the world: traditions, history, music, food and business.
         After every answer you'll learn something new and get a question to think about.</p>
       <ul class="facts">
-        <li>✍️ Each question has an irregular verb to fill in (just practice, no points)</li>
         <li>🎯 1 point for each correct answer</li>
+        <li>✍️ Each question has an irregular verb to fill in: <b>+0.1 point</b> for each one you write correctly</li>
         <li>⏱️ Time counts only while you answer the questions</li>
         <li>🏆 Your result goes to the leaderboard</li>
       </ul>
-      ${done ? `<p class="note">You've already finished the quiz on this device (${done.score}/${done.total}). You can play again for fun, but only your first try counts in the leaderboard.</p>` : ''}
+      ${done ? `<p class="note">You've already finished the quiz on this device (${fmtPts(done.score)} points). You can play again for fun, but only your first try counts in the leaderboard.</p>` : ''}
       <form id="start-form" class="start-form" autocomplete="off">
         <label>Your name or nickname
           <input id="f-name" maxlength="30" required placeholder="e.g. Tom K." value="${esc(prof.name || '')}" />
@@ -160,7 +160,7 @@ function renderStart() {
 // ---------- Otázka ----------
 function progressBar() {
   const pct = Math.round((st.idx / QUESTIONS.length) * 100);
-  return `<div class="progress"><span>Question ${st.idx + 1} / ${QUESTIONS.length}</span><span>⭐ ${score()}</span></div>
+  return `<div class="progress"><span>Question ${st.idx + 1} / ${QUESTIONS.length}</span><span>⭐ ${fmtPts(score())}</span></div>
     <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>`;
 }
 // Otázka s obarvenými nepravidelnými slovesy: [[tvar|infinitiv]] nebo [[tvar|infinitiv|česká nápověda]]
@@ -195,16 +195,20 @@ function qGapHtml(text) {
 const GAP_NOTE_SHORT = '<p class="gap-note short">✍️ Fill in the verb, then press <b>✓</b>.</p>';
 const hasGaps = (q) => /\[\[[^|\]]+\|[^|\]]+\|[^\]]+\]\]/.test(q.q);
 const VB_NOTE = '<p class="vb-note">🎨 <span class="vb" style="--h:0">Coloured words</span> are irregular verbs, in the same colours as in the <a href="/" target="_blank" rel="noopener">verb list</a>. Tap one to see its forms.</p>';
-const GAP_NOTE = '<p class="gap-note">✍️ First write the <b>irregular verb</b> in English in the right form, then press <b>✓</b>. No idea? Just press ✓ and it fills in by itself. No points for this, just practice.</p>';
+const GAP_NOTE = '<p class="gap-note">✍️ First write the <b>irregular verb</b> in English in the right form, then press <b>✓</b>. No idea? Just press ✓ and it fills in by itself. Each correct verb = <b>+0.1 point</b>.</p>';
 
 function verbSummary() {
   const all = Object.values(st.vres || {}).flat();
   if (!all.length) return '';
   const ok = all.filter((r) => r === 'ok').length;
-  return `<p class="verb-sum">✍️ Irregular verbs: <strong>${ok} / ${all.length}</strong> written correctly${ok === all.length ? ' 🌟' : ''}</p>`;
+  return `<p class="verb-sum">✍️ Irregular verbs: <strong>${ok} / ${all.length}</strong> written correctly${ok ? ` → <strong>+${fmtPts(ok / 10)}</strong> points` : ''}${ok === all.length ? ' 🌟' : ''}</p>`;
 }
 
-function score() { return st.answers.reduce((s, a, i) => s + (a === QUESTIONS[i].answer ? 1 : 0), 0); }
+function answersScore() { return st.answers.reduce((s, a, i) => s + (a === QUESTIONS[i].answer ? 1 : 0), 0); }
+function verbOk() { return Object.values(st.vres || {}).flat().filter((r) => r === 'ok').length; }
+// Body = správné odpovědi + 0,1 za každé správně napsané sloveso
+function score() { return Math.round((answersScore() + verbOk() / 10) * 10) / 10; }
+const fmtPts = (x) => (Number.isInteger(+x) ? String(+x) : (+x).toFixed(1));
 
 function renderQuestion() {
   closeVb();
@@ -243,7 +247,10 @@ function renderQuestion() {
 const norm = (x) => x.trim().toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ');
 function checkVerbs() {
   if (st.phase !== 'q' || st.vres?.[st.idx]) return;
-  const res = [...app.querySelectorAll('.gap-in')].map((inp) => {
+  const inputs = [...app.querySelectorAll('.gap-in')];
+  st.vin = st.vin || {};
+  st.vin[st.idx] = inputs.map((inp) => inp.value.trim().slice(0, 40));
+  const res = inputs.map((inp) => {
     const v = norm(inp.value);
     if (!v) return 'shown';
     return v === norm(inp.dataset.ans) ? 'ok' : 'bad';
@@ -318,17 +325,19 @@ function renderInfo(fresh = false) {
 // ---------- Výsledek ----------
 async function finish() {
   const s = score();
+  const a = answersScore();
   const total = QUESTIONS.length;
-  const msg = s === total ? 'Perfect! You are definitely on the nice list! 🌟'
-    : s >= 12 ? 'Excellent! Santa is impressed. 🦌'
-      : s >= 8 ? 'Well done! Not bad at all. 🎁'
+  const msg = a === total ? 'Perfect! You are definitely on the nice list! 🌟'
+    : a >= 12 ? 'Excellent! Santa is impressed. 🦌'
+      : a >= 8 ? 'Well done! Not bad at all. 🎁'
         : 'Good try! Now you know lots of new Christmas facts. ☃️';
   app.innerHTML = `
     <section class="card hero result">
       <div class="garland">${garland()}</div>
       <div class="santa" aria-hidden="true">🎅</div>
       <p class="bubble"><strong>Ho ho ho!</strong> ${msg}</p>
-      <div class="big-score">${s} <small>/ ${total}</small></div>
+      <div class="big-score">${fmtPts(s)} <small>points</small></div>
+      <p class="muted">✅ ${a} / ${total} correct answers</p>
       <p class="muted">Time on questions: ${fmtTime(st.seconds)}</p>
       ${verbSummary()}
       <div id="submit-box" class="submit-box"><p class="muted">Saving your result… ⏳</p></div>
@@ -352,6 +361,7 @@ async function submit() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: st.name, cls: st.cls, answers: st.answers, notes: st.notes,
+        verbs: QUESTIONS.map((_, i) => st.vin?.[i] || []),
         seconds: Math.round(st.seconds), clientId: clientId(), website: st.hp || '',
       }),
     });
@@ -404,12 +414,12 @@ function drawBoard(myRid) {
   el.innerHTML = `
     ${classes.length > 1 ? `<label class="cls-filter">Class: <select id="cls-sel"><option value="">All classes</option>${classes.map((c) => `<option ${c === boardCls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>` : ''}
     <div class="table-wrap"><table class="board">
-      <thead><tr><th>#</th><th>Name</th><th>Class</th><th>Score</th><th>Time</th></tr></thead>
+      <thead><tr><th>#</th><th>Name</th><th>Class</th><th>Points</th><th>Time</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr class="${r.rid && r.rid === myRid ? 'is-me' : ''}">
         <td class="rk">${medal(i)}</td><td>${esc(r.name)}</td><td>${esc(r.cls)}</td>
-        <td><strong>${r.score}</strong>/${r.total}</td><td>${fmtTime(r.seconds)}</td></tr>`).join('')}</tbody>
+        <td><strong>${fmtPts(r.score)}</strong></td><td>${fmtTime(r.seconds)}</td></tr>`).join('')}</tbody>
     </table></div>
-    <p class="small muted">${boardData.total} players · same score → faster time wins</p>`;
+    <p class="small muted">${boardData.total} players · 1 point per answer + 0.1 per correct verb · same points → faster time wins</p>`;
   document.getElementById('cls-sel')?.addEventListener('change', (e) => { boardCls = e.target.value; drawBoard(myRid); });
   el.querySelector('tr.is-me')?.scrollIntoView({ block: 'nearest' });
 }

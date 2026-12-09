@@ -424,7 +424,7 @@
       xq_banner_sub: { pro: '15 pytań o świętach na świecie · rywalizuj z innymi', student: '15 pytań o świętach · spróbuj pokonać innych!' },
       xq_modal_title: '🎄 Christmas Quiz',
       xq_modal_lead: 'Świąteczny quiz po angielsku: 15 pytań o świętach na całym świecie. Skąd wzięła się choinka, kim naprawdę był święty Mikołaj i która piosenka jako pierwsza zabrzmiała w kosmosie?',
-      xq_modal_p1: '✍️ W każdym pytaniu najpierw <b>uzupełniasz czasownik nieregularny</b> (podpowiedź po polsku w nawiasie) i klikasz ✓. Nie wiesz? Kliknij ✓, a czasownik uzupełni się sam. Za czasowniki nie ma punktów, to tylko trening.',
+      xq_modal_p1: '✍️ W każdym pytaniu najpierw <b>uzupełniasz czasownik nieregularny</b> (podpowiedź po polsku w nawiasie) i klikasz ✓. Nie wiesz? Kliknij ✓, a czasownik uzupełni się sam. Za każdy poprawnie wpisany czasownik dostajesz <b>+0,1 punktu</b>.',
       xq_modal_p2: '💡 Po każdym pytaniu krótka ciekawostka ze zdjęciem.',
       xq_modal_p3: { pro: '🏆 Wynik trafia do <b>publicznego rankingu</b>, gdzie możesz rywalizować z innymi. Przy równej liczbie punktów decyduje czas.', student: '🏆 Twój wynik trafia do <b>rankingu</b> – zmierz się z innymi! Przy remisie wygrywa szybszy.' },
       xq_modal_go: 'Zacznij quiz 🎄',

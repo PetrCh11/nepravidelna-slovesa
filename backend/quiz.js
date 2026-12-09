@@ -8,16 +8,19 @@
 // už není férový. Další pokusy se uloží jako cvičné (counted: false).
 //
 // Endpointy:
-//   POST /quiz/:quizId/submit        veřejné  { name, cls, answers[], notes[], seconds, clientId }
+//   POST /quiz/:quizId/submit        veřejné  { name, cls, answers[], verbs[][], notes[], seconds, clientId }
 //   GET  /quiz/:quizId/leaderboard   veřejné
 //   GET  /admin/quiz/:quizId         admin    všechny pokusy vč. odpovědí
 //   POST /admin/quiz/result/:id      admin    { hidden } — skrýt nevhodnou přezdívku z žebříčku
 
 // Klíč správných odpovědí — skóre počítá server, ne prohlížeč.
+// verbs = správné tvary doplňovaných sloves po otázkách; každé správně = +0,1 bodu.
+const XMAS_VERBS = [["gave"], ["came"], ["made"], ["began"], ["sold"], ["became"], ["eat"], ["give", "spend"], ["sends", "stands"], ["come"], ["find"], ["mean"], ["fighting"], ["brings"], ["fall"]];
 const QUIZZES = {
-  xmas2026: { key: 'BACBDBACCBBCACA', title: 'Christmas Quiz 2026' },
-  xmas2026pl: { key: 'BACBDBACCBBCACA', title: 'Christmas Quiz 2026 (PL, czasowniki.pl)' },
+  xmas2026: { key: 'BACBDBACCBBCACA', verbs: XMAS_VERBS, title: 'Christmas Quiz 2026' },
+  xmas2026pl: { key: 'BACBDBACCBBCACA', verbs: XMAS_VERBS, title: 'Christmas Quiz 2026 (PL, czasowniki.pl)' },
 };
+const normVerb = (x) => String(x ?? '').trim().toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').slice(0, 40);
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const clipNote = (v, n) => String(v ?? '').replace(/\r/g, '').trim().slice(0, n);
@@ -43,7 +46,7 @@ export function registerQuizRoutes(app, { db, requireAdmin }) {
     if (c && Date.now() - c.at < 20000) return c.data;
     const snap = await results.where('quizId', '==', quizId).where('counted', '==', true).limit(3000).get();
     const rows = snap.docs.map((d) => d.data()).filter((r) => !r.hidden)
-      .map((r) => ({ name: r.name, cls: r.cls || '', score: r.score, total: r.total, seconds: r.seconds, at: r.createdAt, rid: r.rid }));
+      .map((r) => ({ name: r.name, cls: r.cls || '', score: r.score, total: r.total, answersScore: r.answersScore ?? r.score, verbOk: r.verbOk ?? null, seconds: r.seconds, at: r.createdAt, rid: r.rid }));
     rows.sort((a, b) => b.score - a.score || a.seconds - b.seconds || a.at - b.at);
     const data = { total: rows.length, rows: rows.slice(0, 300) };
     boardCache.set(quizId, { at: Date.now(), data });
@@ -65,10 +68,16 @@ export function registerQuizRoutes(app, { db, requireAdmin }) {
     if (!name || clientId.length < 8 || answers.length !== quiz.key.length) return res.status(400).json({ error: 'missing_fields' });
     const notes = Array.isArray(b.notes) ? b.notes.slice(0, quiz.key.length).map((n) => clipNote(n, 600)) : [];
     const seconds = Math.max(1, Math.min(24 * 3600, Math.round(Number(b.seconds) || 0)));
-    const score = answers.reduce((s, a, i) => s + (a === quiz.key[i] ? 1 : 0), 0);
+    const answersScore = answers.reduce((s, a, i) => s + (a === quiz.key[i] ? 1 : 0), 0);
+    // Slovesa: [["gave"], ["came"], …] — co student napsal ('' = nevyplnil, doplnilo se samo).
+    const vk = quiz.verbs || [];
+    const verbs = vk.map((row, i) => row.map((_, j) => normVerb(Array.isArray(b.verbs?.[i]) ? b.verbs[i][j] : '')));
+    const verbOk = vk.reduce((s, row, i) => s + row.filter((f, j) => verbs[i][j] === f).length, 0);
+    const verbTotal = vk.reduce((s, row) => s + row.length, 0);
+    const score = Math.round((answersScore + verbOk / 10) * 10) / 10;
     const rid = Math.random().toString(36).slice(2, 10);
     const doc = {
-      quizId: req.params.quizId, name, cls, clientId, answers, notes, score,
+      quizId: req.params.quizId, name, cls, clientId, answers, verbs, notes, score, answersScore, verbOk, verbTotal,
       total: quiz.key.length, seconds, createdAt: Date.now(), rid, hidden: false,
     };
     try {
@@ -90,7 +99,7 @@ export function registerQuizRoutes(app, { db, requireAdmin }) {
         rank = i >= 0 ? i + 1 : null;
         of = board.total;
       }
-      res.json({ ok: true, score, total: doc.total, counted, rank, of, rid });
+      res.json({ ok: true, score, answersScore, verbOk, verbTotal, total: doc.total, counted, rank, of, rid });
     } catch (e) {
       console.error('Quiz submit failed:', e);
       res.status(500).json({ error: 'failed' });
