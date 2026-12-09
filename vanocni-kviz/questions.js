@@ -9,6 +9,7 @@ export const QUESTIONS = [
     options: ['England', 'Germany', 'Finland', 'The USA'],
     answer: 'B',
     fact: 'Germans brought decorated trees into their homes in the 16th century. In Britain the custom became popular after 1848, when a newspaper printed a picture of Queen Victoria and her German husband, Prince Albert, around their Christmas tree.',
+    image: { src: 'img/q1-tree.jpg', alt: 'Queen Victoria, Prince Albert and their children around a Christmas tree', caption: 'Queen Victoria’s family around their Christmas tree, Illustrated London News, 1848' },
     discuss: 'Real tree, artificial tree or no tree at all? Which is best for the environment, and what does your family do?',
   },
   {
@@ -17,6 +18,7 @@ export const QUESTIONS = [
     options: ['Turkey', 'Greece', 'Italy', 'Norway'],
     answer: 'A',
     fact: 'Saint Nicholas was a bishop in Myra (today Demre, Turkey) in the 4th century. He was famous for giving gifts in secret. Dutch settlers took “Sinterklaas” to New York, and the name slowly changed to “Santa Claus”.',
+    image: { src: 'img/q2-nicholas.jpg', alt: 'Icon of Saint Nicholas as a bishop with a grey beard, holding a book', caption: 'The real Saint Nicholas: a 13th-century icon from St Catherine’s Monastery, Sinai' },
     discuss: 'In the Czech Republic, Mikuláš comes on 5 December and Ježíšek brings presents on the 24th. How would you explain these characters to someone from the UK or the USA?',
   },
   {
@@ -25,6 +27,7 @@ export const QUESTIONS = [
     options: ['McDonald’s', 'Pepsi', 'Coca-Cola', 'Disney'],
     answer: 'C',
     fact: 'From 1931, the artist Haddon Sundblom painted a warm, friendly Santa for Coca-Cola adverts for over 30 years. But Coca-Cola did not invent the red suit: Santa already wore red in 19th-century magazine illustrations.',
+    image: { src: 'img/q3-nast.jpg', alt: 'Santa Claus in a red coat with toys, drawn by Thomas Nast', caption: 'Santa in red already in 1881: “Merry Old Santa Claus” by Thomas Nast' },
     discuss: 'How much do adverts and big brands shape our traditions today? Can you think of a Christmas tradition that started as marketing?',
   },
   {
@@ -33,6 +36,7 @@ export const QUESTIONS = [
     options: ['a character in a Disney film', 'a free colouring book for children of a department store', 'a Norwegian folk tale', 'a song by Bing Crosby'],
     answer: 'B',
     fact: 'Robert L. May wrote the story of Rudolph in 1939 for the American store Montgomery Ward, which gave the booklet away to customers. Ten years later it became a hit song.',
+    image: { src: 'img/q4-reindeer.jpg', alt: 'A reindeer standing in the snow', caption: 'A real reindeer (photo: Dave Pape, public domain)' },
     discuss: 'Rudolph is an outsider who becomes a hero. Why do you think stories like this are so popular?',
   },
   {
@@ -41,6 +45,7 @@ export const QUESTIONS = [
     options: ['“Last Christmas” – Wham!', '“All I Want for Christmas Is You” – Mariah Carey', '“Jingle Bell Rock” – Bobby Helms', '“White Christmas” – Bing Crosby'],
     answer: 'D',
     fact: 'Guinness World Records estimates it has sold more than 50 million copies. Irving Berlin wrote it for the 1942 film Holiday Inn, and it became especially popular with soldiers far from home during the Second World War.',
+    image: { src: 'img/q5-crosby.jpg', alt: 'Decca record label of White Christmas by Bing Crosby', caption: 'The original 1942 Decca record of “White Christmas”' },
     discuss: 'Which Christmas song do you love, and which one can you no longer stand? When is it too early to start playing Christmas music in shops?',
   },
   {
@@ -49,6 +54,7 @@ export const QUESTIONS = [
     options: ['“Silent Night”', '“Jingle Bells”', '“We Wish You a Merry Christmas”', '“Fly Me to the Moon”'],
     answer: 'B',
     fact: 'In December 1965, astronauts Wally Schirra and Tom Stafford on Gemini 6 joked to Mission Control that they could see “Santa” in orbit. Then they played “Jingle Bells” on a small harmonica and bells they had secretly taken on board.',
+    image: { src: 'img/q6-gemini.jpg', alt: 'Astronauts Tom Stafford and Wally Schirra in spacesuits', caption: 'Gemini 6A astronauts Tom Stafford and Wally Schirra (NASA)' },
     discuss: 'Imagine spending Christmas far from home, in space or abroad. What would you miss most?',
   },
   {
@@ -57,6 +63,7 @@ export const QUESTIONS = [
     options: ['Japan', 'Brazil', 'Australia', 'South Korea'],
     answer: 'A',
     fact: 'Christmas is not a traditional holiday in Japan. After a KFC advertising campaign in 1974, “Kentucky for Christmas” became a habit, and many families order their bucket of chicken weeks in advance.',
+    image: { src: 'img/q7-kfc.jpg', alt: 'Fried chicken in KFC Christmas boxes in Japan', caption: 'A KFC Christmas meal in Japan (photo: Syced, CC0)' },
     discuss: 'What is a typical Christmas dinner in your family? Would you swap it for fast food? Why or why not?',
   },
   {
@@ -65,6 +72,7 @@ export const QUESTIONS = [
     options: ['Board games', 'Woollen socks', 'Books', 'Candles'],
     answer: 'C',
     fact: 'Icelanders call it Jólabókaflóð, the “Christmas book flood”. Many new books come out in the autumn, and people spend Christmas Eve reading, often with hot chocolate.',
+    image: { src: 'img/q8-books.jpg', alt: 'A man browsing shelves in a bookshop in Reykjavík', caption: 'A bookshop in Reykjavík (photo: Helgi Halldórsson, CC BY-SA 2.0)' },
     discuss: 'What is the best present you have ever received? Is a book a good present, or a boring one?',
   },
   {
@@ -73,6 +81,7 @@ export const QUESTIONS = [
     options: ['Canada', 'Sweden', 'Norway', 'The Czech Republic'],
     answer: 'C',
     fact: 'The city of Oslo has sent the tree every year since 1947 to say thank you for Britain’s help during the Second World War. The tree is a Norway spruce, usually more than 20 metres tall.',
+    image: { src: 'img/q9-trafalgar.jpg', alt: 'The lit Christmas tree in Trafalgar Square at night', caption: 'The Norwegian tree in Trafalgar Square (photo: Anneke_B, CC BY-SA 2.0)' },
     discuss: 'Should countries and cities exchange gifts like this? What gift could your town send to another country?',
   },
   {
@@ -81,6 +90,7 @@ export const QUESTIONS = [
     options: ['Boxing matches held on that day', 'Boxes of gifts or money given to servants and workers', 'Packing away the Christmas decorations', 'Returning unwanted presents in their boxes'],
     answer: 'B',
     fact: 'In Victorian Britain, employers gave a “Christmas box” to servants and tradespeople on the day after Christmas. Today Boxing Day is known for big sales and football matches.',
+    image: { src: 'img/q10-postbox.jpg', alt: 'A Victorian red postbox decorated for Christmas', caption: 'A Victorian postbox at Christmas — postmen got a “Christmas box” too (photo: James Yardley, CC BY-SA 2.0)' },
     discuss: 'Do you give a small Christmas gift to people who help you during the year, such as a postman, a teacher or a neighbour? Should we?',
   },
   {
@@ -89,6 +99,7 @@ export const QUESTIONS = [
     options: ['a sweet', 'a joke', 'a coin', 'a photo'],
     answer: 'B',
     fact: 'Crackers were invented in the 1840s by Tom Smith, a London sweet-maker. Two people pull a cracker until it bangs, and the jokes inside are famously bad, which is part of the fun.',
+    image: { src: 'img/q11-cracker.jpg', alt: 'Two red and green Christmas crackers', caption: 'Christmas crackers (public domain)' },
     discuss: 'Tell your favourite (or worst) joke in English. Why do you think people enjoy bad jokes at Christmas?',
   },
   {
@@ -97,6 +108,7 @@ export const QUESTIONS = [
     options: ['An unknown date', 'A kiss', 'The Greek letter chi, the first letter of “Christ”', 'The cross'],
     answer: 'C',
     fact: 'In Greek, “Christ” begins with the letter Χ (chi), which looks like an X. People have used X as a short form for Christ for centuries, so “Xmas” is not a modern invention.',
+    image: { src: 'img/q12-chirho.jpg', alt: 'Stone carving of the Chi-Rho symbol, X and P combined', caption: 'The Chi-Rho (Χ + Ρ), an early symbol for Christ — Colosseum, Rome (photo: Jebulon, CC0)' },
     discuss: 'Is Christmas today more of a religious, family or commercial holiday? How has it changed since your grandparents were young?',
   },
   {
@@ -105,6 +117,7 @@ export const QUESTIONS = [
     options: ['Played football together', 'Built a snowman', 'Sang in a church together', 'Shared a roast turkey'],
     answer: 'A',
     fact: 'The “Christmas Truce” was not planned by the generals. Along parts of the front, soldiers sang carols, swapped cigarettes and food, and in some places kicked a ball around in no man’s land.',
+    image: { src: 'img/q13-truce.jpg', alt: 'Drawing of soldiers meeting between the trenches at Christmas 1914', caption: 'The Christmas Truce, drawn by Frederic Villiers, 1914' },
     discuss: 'What does this story tell us about people and war? Could something similar happen today?',
   },
   {
@@ -113,6 +126,7 @@ export const QUESTIONS = [
     options: ['Sinterklaas', 'Ded Moroz', 'La Befana, a kind old witch', 'The Yule Lads'],
     answer: 'C',
     fact: 'La Befana flies on a broomstick on the eve of Epiphany. Good children get sweets in their stockings; naughty ones get “coal”, which today is usually black sugar candy.',
+    image: { src: 'img/q14-befana.jpg', alt: 'Old engraving of La Befana with a broom and a basket of gifts', caption: 'La Befana, by Bartolomeo Pinelli (19th century)' },
     discuss: 'Who brings presents in your country, and when? Which country’s gift-bringer would you choose, and why?',
   },
   {
@@ -121,6 +135,7 @@ export const QUESTIONS = [
     options: ['They follow the older Julian calendar', 'It is the date of Jesus’s birth in the Bible', 'Shops are cheaper after New Year', 'It was moved after the First World War'],
     answer: 'A',
     fact: 'The Julian calendar is now 13 days behind the Gregorian calendar used in most of the world. So 25 December in the Julian calendar falls on 7 January in ours.',
+    image: { src: 'img/q15-candles.jpg', alt: 'A burning candle in the dark', caption: 'Orthodox Christmas candles in Russia (photo: Sergey A., CC BY 4.0)' },
     discuss: 'If you could choose any date for Christmas, would you keep 24–25 December? Would a summer Christmas, like in Australia, appeal to you?',
   },
 ];

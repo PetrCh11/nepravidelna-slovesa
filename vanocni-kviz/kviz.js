@@ -3,7 +3,7 @@
 // zajímavost, doplňující otázka s nepovinnou odpovědí) → … → výsledek →
 // odeslání na backend → veřejný žebříček. Rozdělaný kvíz se pamatuje
 // v localStorage, takže obnovení stránky nic nesmaže.
-import { QUIZ_ID, QUESTIONS } from './questions.js?v=1';
+import { QUIZ_ID, QUESTIONS } from './questions.js?v=3';
 
 const BACKEND_URL = 'https://nepravidelna-slovesa-production.up.railway.app';
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -52,6 +52,57 @@ function garland() {
   }
   return `<svg viewBox="0 0 720 46" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="#2e7d32" stroke-width="2.5"/>${bulbs}</svg>`;
 }
+
+// ---------- Znělka Jingle Bells u správné odpovědi (Web Audio, bez souborů) ----------
+const KEY_SOUND = `quiz:${QUIZ_ID}:sound`;
+let soundOn = load(KEY_SOUND, true) !== false;
+let actx = null;
+function bell(ctx, freq, t, dur, vol = 0.22) {
+  // Zvonek: základní tón + vyšší alikvoty s rychlým doznivem
+  [[1, vol], [2.01, vol * 0.35], [3.02, vol * 0.15]].forEach(([mul, v]) => {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = mul === 1 ? 'triangle' : 'sine';
+    o.frequency.value = freq * mul;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.25);
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.3);
+  });
+}
+function sleighBells(ctx, t, len) {
+  // Rolničky: krátké vysoké šumové „cinknutí“ na každou osminu
+  for (let x = 0; x < len; x += 0.14) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'square';
+    o.frequency.value = 5200 + Math.random() * 1800;
+    g.gain.setValueAtTime(0.0001, t + x);
+    g.gain.exponentialRampToValueAtTime(0.018, t + x + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + x + 0.06);
+    o.connect(g).connect(ctx.destination);
+    o.start(t + x);
+    o.stop(t + x + 0.07);
+  }
+}
+function playJingle() {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const E = 659.25, G = 783.99, C = 523.25, D = 587.33;
+    const q = 0.16; // délka osminy — svižné tempo
+    // „Jingle bells, jingle bells, jingle all the way“
+    const tune = [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 3]];
+    let t = actx.currentTime + 0.05;
+    const start = t;
+    tune.forEach(([f, len]) => { bell(actx, f, t, q * len * 0.9); t += q * len; });
+    sleighBells(actx, start, t - start);
+  } catch { /* bez zvuku */ }
+}
+function soundBtnLabel() { return soundOn ? '🔊' : '🔇'; }
 
 function fmtTime(sec) {
   const m = Math.floor(sec / 60), s = Math.round(sec % 60);
@@ -129,6 +180,7 @@ function answer(letter) {
   if (st.phase !== 'q') return;
   st.seconds += Math.max(0, (performance.now() - qStartedAt) / 1000);
   st.answers[st.idx] = letter;
+  if (letter === QUESTIONS[st.idx].answer) playJingle();
   st.phase = 'info';
   persist();
   renderInfo(true);
@@ -157,6 +209,7 @@ function renderInfo(fresh = false) {
     <section class="card info ${ok ? 'info-ok' : 'info-bad'} ${fresh ? 'pop' : ''}">
       <p class="verdict">${ok ? '🎉 Correct!' : `❌ Not quite. The answer is <strong>${q.answer} – ${esc(right)}</strong>.`}</p>
       <h3>💡 Did you know?</h3>
+      ${q.image ? `<figure class="fact-img"><img src="${esc(q.image.src)}" alt="${esc(q.image.alt)}" width="140" loading="lazy" /><figcaption>${esc(q.image.caption)}</figcaption></figure>` : ''}
       <p>${esc(q.fact)}</p>
       <h3>💬 Let's think about it</h3>
       <p class="discuss">${esc(q.discuss)}</p>
@@ -291,6 +344,17 @@ function render() {
   if (st.phase === 'info') return renderInfo();
   return finish();
 }
+
+const sndBtn = document.getElementById('sound');
+sndBtn.textContent = soundBtnLabel();
+sndBtn.setAttribute('aria-pressed', String(soundOn));
+sndBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  save(KEY_SOUND, soundOn);
+  sndBtn.textContent = soundBtnLabel();
+  sndBtn.setAttribute('aria-pressed', String(soundOn));
+  if (soundOn) playJingle();
+});
 
 document.getElementById('open-board').addEventListener('click', () => {
   history.replaceState(null, '', '#leaderboard');
