@@ -3,7 +3,7 @@
 // zajímavost, doplňující otázka s nepovinnou odpovědí) → … → výsledek →
 // odeslání na backend → veřejný žebříček. Rozdělaný kvíz se pamatuje
 // v localStorage, takže obnovení stránky nic nesmaže.
-import { QUIZ_ID as BASE_ID, QUESTIONS as ALL_Q, VERBS } from './questions.js?v=7';
+import { QUIZ_ID as BASE_ID, QUESTIONS as ALL_Q, VERBS } from './questions.js?v=8';
 // Jazyk nápověd a vlastní žebříček: <html data-ui="pl"> = czasowniki.pl
 const UI = document.documentElement.dataset.ui === 'pl' ? 'pl' : 'cs';
 const QUIZ_ID = UI === 'pl' ? `${BASE_ID}pl` : BASE_ID;
@@ -164,7 +164,7 @@ function progressBar() {
     <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>`;
 }
 // Otázka s obarvenými nepravidelnými slovesy: [[tvar|infinitiv]] nebo [[tvar|infinitiv|česká nápověda]]
-const TOKEN = /\[\[([^|\]]+)\|([^|\]]+)(?:\|([^|\]]+))?(?:\|([^\]]+))?\]\]/g;
+const TOKEN = /\[\[([^|\]]+)\|([^|\]]+)(?:\|([^|\]]+))?(?:\|([^|\]]+))?(?:\|([^\]]+))?\]\]/g;
 function vbSpan(form, inf, extra = '') {
   const v = VERBS[inf];
   if (!v) return esc(form);
@@ -184,12 +184,12 @@ function qHtml(text, res = null) {
 // Otázka s mezerami k doplnění (česká nápověda v závorce)
 function qGapHtml(text) {
   let k = 0;
-  return esc(text).replace(TOKEN, (_, form, inf, csHint, plHint) => {
+  return esc(text).replace(TOKEN, (_, form, inf, csHint, plHint, gram) => {
     const cs = UI === 'pl' ? (plHint || csHint) : csHint;
     if (!cs) return vbSpan(form, inf);
     const v = VERBS[inf];
     const i = k++;
-    return `<span class="gap" style="--h:${v ? v.h : 0}"><input class="gap-in" data-k="${i}" data-ans="${esc(form)}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="verb ${i + 1}: ${esc(cs)}"><span class="gap-hint">(${esc(cs)})</span></span>`;
+    return `<span class="gap" style="--h:${v ? v.h : 0}"><span class="gap-box"><input class="gap-in" data-k="${i}" data-ans="${esc(form)}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="verb ${i + 1}: ${esc(cs)}${gram ? ', ' + esc(gram) : ''}">${gram ? `<small class="gap-form">${esc(gram)}</small>` : ''}</span><span class="gap-hint">(${esc(cs)})</span></span>`;
   });
 }
 const GAP_NOTE_SHORT = '<p class="gap-note short">✍️ Fill in the verb, then press <b>✓</b>.</p>';

@@ -2,14 +2,14 @@
 // Pořadí odpovědí musí sedět s klíčem v backend/quiz.js (QUIZZES.xmas2026.key).
 export const QUIZ_ID = 'xmas2026'; // polská verze (czasowniki.pl) má vlastní žebříček: xmas2026pl
 
-// Nepravidelná slovesa v otázkách: [[tvar|infinitiv|česká nápověda|polská nápověda]] — student tvar doplňuje (bez bodů);
+// Nepravidelná slovesa v otázkách: [[tvar|infinitiv|česká nápověda|polská nápověda|gramatický tvar]] — student tvar doplňuje (bez bodů);
 // bez nápovědy se sloveso jen obarví. Barva — barva = barva skupiny v seznamu sloves (hueOf v app.js).
 export const VERBS = {"become": {"h": 330, "f": "become – became – become"}, "begin": {"h": 0, "f": "begin – began – begun"}, "bring": {"h": 195, "f": "bring – brought – brought"}, "come": {"h": 330, "f": "come – came – come"}, "eat": {"h": 60, "f": "eat – ate – eaten"}, "fall": {"h": 45, "f": "fall – fell – fallen"}, "fight": {"h": 195, "f": "fight – fought – fought"}, "find": {"h": 285, "f": "find – found – found"}, "give": {"h": 45, "f": "give – gave – given"}, "go": {"h": 150, "f": "go – went – gone"}, "make": {"h": 315, "f": "make – made – made"}, "mean": {"h": 180, "f": "mean – meant – meant"}, "sell": {"h": 270, "f": "sell – sold – sold"}, "send": {"h": 210, "f": "send – sent – sent"}, "spend": {"h": 210, "f": "spend – spent – spent"}, "stand": {"h": 285, "f": "stand – stood – stood"}};
 
 export const QUESTIONS = [
   {
     topic: 'Traditions',
-    q: 'Which country [[gave|give|dát|dać]] the world the tradition of the decorated Christmas tree?',
+    q: 'Which country [[gave|give|dát|dać|past simple]] the world the tradition of the decorated Christmas tree?',
     options: ['England', 'Germany', 'Finland', 'The USA'],
     answer: 'B',
     fact: 'Germans brought decorated trees into their homes in the 16th century. In Britain the custom became popular after 1848, when a newspaper printed a picture of Queen Victoria and her German husband, Prince Albert, around their Christmas tree.',
@@ -18,7 +18,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'History',
-    q: 'Saint Nicholas, the real man behind Santa Claus, [[came|come|pocházet/přijít|pochodzić]] from a town that is today in which country?',
+    q: 'Saint Nicholas, the real man behind Santa Claus, [[came|come|pocházet/přijít|pochodzić|past simple]] from a town that is today in which country?',
     options: ['Turkey', 'Greece', 'Italy', 'Norway'],
     answer: 'A',
     fact: 'Saint Nicholas was a bishop in Myra (today Demre, Turkey) in the 4th century. He was famous for giving gifts in secret. Dutch settlers took “Sinterklaas” to New York, and the name slowly changed to “Santa Claus”.',
@@ -28,7 +28,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'Business',
-    q: 'Which company’s adverts from the 1930s [[made|make|udělat|zrobić]] Santa the jolly, smiling man we know today?',
+    q: 'Which company’s adverts from the 1930s [[made|make|udělat|zrobić|past simple]] Santa the jolly, smiling man we know today?',
     options: ['McDonald’s', 'Pepsi', 'Coca-Cola', 'Disney'],
     answer: 'C',
     fact: 'From 1931, the artist Haddon Sundblom painted a warm, friendly Santa for Coca-Cola adverts for over 30 years. But Coca-Cola did not invent the red suit: Santa already wore red in 19th-century magazine illustrations.',
@@ -37,7 +37,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'Business',
-    q: 'Rudolph the Red-Nosed Reindeer [[began|begin|začít|zacząć]] his life as…',
+    q: 'Rudolph the Red-Nosed Reindeer [[began|begin|začít|zacząć|past simple]] his life as…',
     options: ['a character in a Disney film', 'a free colouring book for children of a department store', 'a Norwegian folk tale', 'a song by Bing Crosby'],
     answer: 'B',
     fact: 'Robert L. May wrote the story of Rudolph in 1939 for the American store Montgomery Ward, which gave the booklet away to customers. Ten years later it became a hit song.',
@@ -46,7 +46,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'Music',
-    q: 'Which Christmas song has [[sold|sell|prodat|sprzedać]] more copies than any other single in history?',
+    q: 'Which Christmas song has [[sold|sell|prodat|sprzedać|past participle]] more copies than any other single in history?',
     options: ['“Last Christmas” – Wham!', '“All I Want for Christmas Is You” – Mariah Carey', '“Jingle Bell Rock” – Bobby Helms', '“White Christmas” – Bing Crosby'],
     answer: 'D',
     fact: 'Guinness World Records estimates it has sold more than 50 million copies. Irving Berlin wrote it for the 1942 film Holiday Inn, and it became especially popular with soldiers far from home during the Second World War.',
@@ -55,7 +55,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'Music',
-    q: 'In 1965, which song [[became|become|stát se|stać się]] the first song ever played in space?',
+    q: 'In 1965, which song [[became|become|stát se|stać się|past simple]] the first song ever played in space?',
     options: ['“Silent Night”', '“Jingle Bells”', '“We Wish You a Merry Christmas”', '“Fly Me to the Moon”'],
     answer: 'B',
     fact: 'In December 1965, astronauts Wally Schirra and Tom Stafford on Gemini 6 joked to Mission Control that they could see “Santa” in orbit. Then they played “Jingle Bells” on a small harmonica and bells they had secretly taken on board.',
@@ -64,7 +64,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'Food',
-    q: 'In which country do many families [[eat|eat|jíst|jeść]] a meal from KFC for Christmas dinner?',
+    q: 'In which country do many families [[eat|eat|jíst|jeść|base form]] a meal from KFC for Christmas dinner?',
     options: ['Japan', 'Brazil', 'Australia', 'South Korea'],
     answer: 'A',
     fact: 'Christmas is not a traditional holiday in Japan. After a KFC advertising campaign in 1974, “Kentucky for Christmas” became a habit, and many families order their bucket of chicken weeks in advance.',
@@ -73,7 +73,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'Traditions',
-    q: 'What do Icelanders traditionally [[give|give|dávat|dawać]] each other on Christmas Eve, so they can [[spend|spend|strávit|spędzić]] the whole evening with it?',
+    q: 'What do Icelanders traditionally [[give|give|dávat|dawać|base form]] each other on Christmas Eve, so they can [[spend|spend|strávit|spędzić|base form]] the whole evening with it?',
     options: ['Board games', 'Woollen socks', 'Books', 'Candles'],
     answer: 'C',
     fact: 'Icelanders call it Jólabókaflóð, the “Christmas book flood”. Many new books come out in the autumn, and people spend Christmas Eve reading, often with hot chocolate.',
@@ -82,7 +82,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'Traditions',
-    q: 'Every year, which country [[sends|send|posílat|wysyłać]] London the big Christmas tree that [[stands|stand|stát|stać]] in Trafalgar Square?',
+    q: 'Every year, which country [[sends|send|posílat|wysyłać|present simple]] London the big Christmas tree that [[stands|stand|stát|stać|present simple]] in Trafalgar Square?',
     options: ['Canada', 'Sweden', 'Norway', 'The Czech Republic'],
     pl: { options: ['Canada', 'Sweden', 'Norway', 'Poland'] },
     answer: 'C',
@@ -92,7 +92,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'History',
-    q: 'Where does the name “Boxing Day” (26 December) [[come|come|pocházet/přijít|pochodzić]] from?',
+    q: 'Where does the name “Boxing Day” (26 December) [[come|come|pocházet/přijít|pochodzić|base form]] from?',
     options: ['Boxing matches held on that day', 'Boxes of gifts or money given to servants and workers', 'Packing away the Christmas decorations', 'Returning unwanted presents in their boxes'],
     answer: 'B',
     fact: 'In Victorian Britain, employers gave a “Christmas box” to servants and tradespeople on the day after Christmas. Today Boxing Day is known for big sales and football matches.',
@@ -101,7 +101,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'Traditions',
-    q: 'When you pull a British Christmas cracker, it [[goes|go]] BANG! Inside, you usually [[find|find|najít|znaleźć]] a paper crown, a small toy and…',
+    q: 'When you pull a British Christmas cracker, it [[goes|go]] BANG! Inside, you usually [[find|find|najít|znaleźć|present simple]] a paper crown, a small toy and…',
     options: ['a sweet', 'a joke', 'a coin', 'a photo'],
     answer: 'B',
     fact: 'Crackers were invented in the 1840s by Tom Smith, a London sweet-maker. Two people pull a cracker until it bangs, and the jokes inside are famously bad, which is part of the fun.',
@@ -110,7 +110,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'History',
-    q: 'What did the X in the word “Xmas” originally [[mean|mean|znamenat|znaczyć]]?',
+    q: 'What did the X in the word “Xmas” originally [[mean|mean|znamenat|znaczyć|base form]]?',
     options: ['An unknown date', 'A kiss', 'The Greek letter chi, the first letter of “Christ”', 'The cross'],
     answer: 'C',
     fact: 'In Greek, “Christ” begins with the letter Χ (chi), which looks like an X. People have used X as a short form for Christ for centuries, so “Xmas” is not a modern invention.',
@@ -119,7 +119,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'History',
-    q: 'In 1914, during the First World War, British and German soldiers stopped [[fighting|fight|bojovat|walczyć]] at Christmas. What did some of them famously do?',
+    q: 'In 1914, during the First World War, British and German soldiers stopped [[fighting|fight|bojovat|walczyć|-ing form]] at Christmas. What did some of them famously do?',
     options: ['Played football together', 'Built a snowman', 'Sang in a church together', 'Shared a roast turkey'],
     answer: 'A',
     fact: 'The “Christmas Truce” was not planned by the generals. Along parts of the front, soldiers sang carols, swapped cigarettes and food, and in some places kicked a ball around in no man’s land.',
@@ -128,7 +128,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'Traditions',
-    q: 'In Italy, who [[brings|bring|přinášet|przynosić]] presents to children on the night of 5 January?',
+    q: 'In Italy, who [[brings|bring|přinášet|przynosić|present simple]] presents to children on the night of 5 January?',
     options: ['Sinterklaas', 'Ded Moroz', 'La Befana, a kind old witch', 'The Yule Lads'],
     answer: 'C',
     fact: 'La Befana flies on a broomstick on the eve of Epiphany. Good children get sweets in their stockings; naughty ones get “coal”, which today is usually black sugar candy.',
@@ -137,7 +137,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'Traditions',
-    q: 'Why does Christmas [[fall|fall|připadat|przypadać]] on 7 January for many Orthodox Christians, for example in Russia, Serbia and Ethiopia?',
+    q: 'Why does Christmas [[fall|fall|připadat|przypadać|base form]] on 7 January for many Orthodox Christians, for example in Russia, Serbia and Ethiopia?',
     options: ['They follow the older Julian calendar', 'It is the date of Jesus’s birth in the Bible', 'Shops are cheaper after New Year', 'It was moved after the First World War'],
     answer: 'A',
     fact: 'The Julian calendar is now 13 days behind the Gregorian calendar used in most of the world. So 25 December in the Julian calendar falls on 7 January in ours.',

@@ -218,6 +218,8 @@ button.opt-btn:active { transform: scale(.99); }
   border-radius: 6px 6px 0 0; padding: 0 4px; width: 7.5ch;
 }
 .gap-in:focus { outline: none; background: hsl(var(--h) 75% 92%); border-bottom-style: solid; }
+.gap-box { display: inline-flex; flex-direction: column; align-items: center; vertical-align: baseline; }
+.gap-form { font-size: 0.6rem; font-weight: 600; line-height: 1.1; color: var(--muted); letter-spacing: .02em; margin-top: 1px; white-space: nowrap; }
 .gap-hint { font-size: 0.78em; font-weight: 600; color: var(--muted); }
 .gap-note { font-size: 0.88rem; color: var(--muted); margin: -4px 0 14px; line-height: 1.45; }
 .options.is-locked { opacity: .45; filter: grayscale(.4); pointer-events: none; }
