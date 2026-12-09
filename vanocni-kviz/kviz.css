@@ -128,10 +128,12 @@ button.opt-btn:active { transform: scale(.99); }
 .info-ok .verdict { color: var(--green); }
 .info-bad .verdict { color: var(--red-dark); }
 .discuss { font-weight: 600; clear: both; }
-.fact-img { float: right; width: 140px; margin: 4px 0 8px 14px; }
+.fact-row.has-img { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 16px; align-items: start; }
+.fact-row > p { margin-top: 0; text-align: left; }
+.fact-img { width: 140px; margin: 4px 0 8px; }
 .fact-img img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 .fact-img figcaption { font-size: 0.72rem; line-height: 1.3; color: var(--muted); margin-top: 5px; }
-@media (max-width: 420px) { .fact-img { width: 110px; } }
+@media (max-width: 420px) { .fact-row.has-img { grid-template-columns: minmax(0, 1fr) 105px; gap: 12px; } .fact-img { width: 105px; } }
 .note-lbl { display: block; font-weight: 700; font-size: 0.92rem; margin: 12px 0 5px; }
 .info textarea { resize: vertical; margin-bottom: 14px; }
 .info .btn { width: 100%; }
