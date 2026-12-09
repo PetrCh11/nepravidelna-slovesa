@@ -18,7 +18,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'History',
-    q: 'Saint Nicholas, the real man behind Santa Claus, [[came|come|pocházet|pochodzić]] from a town that is today in which country?',
+    q: 'Saint Nicholas, the real man behind Santa Claus, [[came|come|pocházet/přijít|pochodzić]] from a town that is today in which country?',
     options: ['Turkey', 'Greece', 'Italy', 'Norway'],
     answer: 'A',
     fact: 'Saint Nicholas was a bishop in Myra (today Demre, Turkey) in the 4th century. He was famous for giving gifts in secret. Dutch settlers took “Sinterklaas” to New York, and the name slowly changed to “Santa Claus”.',
@@ -92,7 +92,7 @@ export const QUESTIONS = [
   },
   {
     topic: 'History',
-    q: 'Where does the name “Boxing Day” (26 December) [[come|come|pocházet|pochodzić]] from?',
+    q: 'Where does the name “Boxing Day” (26 December) [[come|come|pocházet/přijít|pochodzić]] from?',
     options: ['Boxing matches held on that day', 'Boxes of gifts or money given to servants and workers', 'Packing away the Christmas decorations', 'Returning unwanted presents in their boxes'],
     answer: 'B',
     fact: 'In Victorian Britain, employers gave a “Christmas box” to servants and tradespeople on the day after Christmas. Today Boxing Day is known for big sales and football matches.',

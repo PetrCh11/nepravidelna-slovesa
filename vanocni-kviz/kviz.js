@@ -3,7 +3,7 @@
 // zajímavost, doplňující otázka s nepovinnou odpovědí) → … → výsledek →
 // odeslání na backend → veřejný žebříček. Rozdělaný kvíz se pamatuje
 // v localStorage, takže obnovení stránky nic nesmaže.
-import { QUIZ_ID as BASE_ID, QUESTIONS as ALL_Q, VERBS } from './questions.js?v=6';
+import { QUIZ_ID as BASE_ID, QUESTIONS as ALL_Q, VERBS } from './questions.js?v=7';
 // Jazyk nápověd a vlastní žebříček: <html data-ui="pl"> = czasowniki.pl
 const UI = document.documentElement.dataset.ui === 'pl' ? 'pl' : 'cs';
 const QUIZ_ID = UI === 'pl' ? `${BASE_ID}pl` : BASE_ID;
