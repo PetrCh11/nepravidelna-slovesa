@@ -3,7 +3,7 @@
 // zajímavost, doplňující otázka s nepovinnou odpovědí) → … → výsledek →
 // odeslání na backend → veřejný žebříček. Rozdělaný kvíz se pamatuje
 // v localStorage, takže obnovení stránky nic nesmaže.
-import { QUIZ_ID, QUESTIONS, VERBS } from './questions.js?v=4';
+import { QUIZ_ID, QUESTIONS, VERBS } from './questions.js?v=5';
 
 const BACKEND_URL = 'https://nepravidelna-slovesa-production.up.railway.app';
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -122,6 +122,7 @@ function renderStart() {
       <p class="lede">15 questions about Christmas around the world: traditions, history, music, food and business.
         After every answer you'll learn something new and get a question to think about.</p>
       <ul class="facts">
+        <li>✍️ Each question has an irregular verb to fill in (just practice, no points)</li>
         <li>🎯 1 point for each correct answer</li>
         <li>⏱️ Time counts only while you answer the questions</li>
         <li>🏆 Your result goes to the leaderboard</li>
@@ -158,34 +159,96 @@ function progressBar() {
   return `<div class="progress"><span>Question ${st.idx + 1} / ${QUESTIONS.length}</span><span>⭐ ${score()}</span></div>
     <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>`;
 }
-// Otázka s obarvenými nepravidelnými slovesy: [[tvar|infinitiv]]
-function qHtml(text) {
-  return esc(text).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, form, inf) => {
-    const v = VERBS[inf];
-    if (!v) return form;
-    return `<span class="vb" style="--h:${v.h}" title="${v.f}" data-f="${v.f}" tabindex="0" role="button">${form}</span>`;
+// Otázka s obarvenými nepravidelnými slovesy: [[tvar|infinitiv]] nebo [[tvar|infinitiv|česká nápověda]]
+const TOKEN = /\[\[([^|\]]+)\|([^|\]]+)(?:\|([^\]]+))?\]\]/g;
+function vbSpan(form, inf, extra = '') {
+  const v = VERBS[inf];
+  if (!v) return esc(form);
+  return `<span class="vb${extra}" style="--h:${v.h}" title="${v.f}" data-f="${v.f}" tabindex="0" role="button">${esc(form)}</span>`;
+}
+// Odhalené znění (mezikrok, nebo otázka po kontrole). res = výsledky doplňování ['ok'|'bad'|'shown'].
+function qHtml(text, res = null) {
+  let k = 0;
+  return esc(text).replace(TOKEN, (_, form, inf, cs) => {
+    if (!cs || !res) return vbSpan(form, inf);
+    const r = res[k++] || 'shown';
+    const mark = r === 'ok' ? '<span class="gap-mark ok" aria-label="correct">✓</span>'
+      : r === 'bad' ? '<span class="gap-mark bad" aria-label="wrong">✗</span>' : '';
+    return vbSpan(form, inf, ` gap-${r}`) + mark;
   });
 }
+// Otázka s mezerami k doplnění (česká nápověda v závorce)
+function qGapHtml(text) {
+  let k = 0;
+  return esc(text).replace(TOKEN, (_, form, inf, cs) => {
+    if (!cs) return vbSpan(form, inf);
+    const v = VERBS[inf];
+    const i = k++;
+    return `<span class="gap" style="--h:${v ? v.h : 0}"><input class="gap-in" data-k="${i}" data-ans="${esc(form)}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="verb ${i + 1}: ${esc(cs)}"><span class="gap-hint">(${esc(cs)})</span></span>`;
+  });
+}
+const GAP_NOTE_SHORT = '<p class="gap-note short">✍️ Fill in the verb, then press <b>✓</b>.</p>';
+const hasGaps = (q) => /\[\[[^\]]*\|[^\]]*\|[^\]]+\]\]/.test(q.q);
 const VB_NOTE = '<p class="vb-note">🎨 <span class="vb" style="--h:0">Coloured words</span> are irregular verbs, in the same colours as in the <a href="/" target="_blank" rel="noopener">verb list</a>. Tap one to see its forms.</p>';
+const GAP_NOTE = '<p class="gap-note">✍️ First write the <b>irregular verb</b> in English in the right form, then press <b>✓</b>. No idea? Just press ✓ and it fills in by itself. No points for this, just practice.</p>';
+
+function verbSummary() {
+  const all = Object.values(st.vres || {}).flat();
+  if (!all.length) return '';
+  const ok = all.filter((r) => r === 'ok').length;
+  return `<p class="verb-sum">✍️ Irregular verbs: <strong>${ok} / ${all.length}</strong> written correctly${ok === all.length ? ' 🌟' : ''}</p>`;
+}
 
 function score() { return st.answers.reduce((s, a, i) => s + (a === QUESTIONS[i].answer ? 1 : 0), 0); }
 
 function renderQuestion() {
   closeVb();
   const q = QUESTIONS[st.idx];
+  st.vres = st.vres || {};
+  const gaps = hasGaps(q);
+  const checked = !gaps || !!st.vres[st.idx];
   app.innerHTML = `
     ${progressBar()}
     <section class="card qcard">
       <span class="topic">${esc(q.topic)}</span>
-      <h2 class="question">${qHtml(q.q)}</h2>
-      ${st.idx === 0 ? VB_NOTE : ''}
-      <div class="options">
-        ${q.options.map((o, i) => `<button class="opt-btn" type="button" data-l="${LETTERS[i]}"><span class="opt-l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}
+      <div class="q-row">
+        <h2 class="question">${checked ? qHtml(q.q, st.vres[st.idx]) : qGapHtml(q.q)}</h2>
+        ${gaps ? `<button class="check-btn" id="check-verbs" type="button" ${checked ? 'disabled' : ''} title="Check the verb" aria-label="Check the verb">✓<small>${checked ? 'done' : 'check'}</small></button>` : ''}
+      </div>
+      ${checked ? (st.idx === 0 ? VB_NOTE : '') : (st.idx < 2 ? GAP_NOTE : GAP_NOTE_SHORT)}
+      <div class="options${checked ? '' : ' is-locked'}" ${checked ? '' : 'aria-disabled="true"'}>
+        ${q.options.map((o, i) => `<button class="opt-btn" type="button" data-l="${LETTERS[i]}" ${checked ? '' : 'tabindex="-1"'}><span class="opt-l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}
       </div>
     </section>`;
+  // Čas na otázku běží až po kontrole sloves (doplňování se nepočítá).
   qStartedAt = performance.now();
-  app.querySelectorAll('.opt-btn').forEach((b) => b.addEventListener('click', () => answer(b.dataset.l)));
+  app.querySelectorAll('.opt-btn').forEach((b) => b.addEventListener('click', () => {
+    if (!app.querySelector('.options.is-locked')) answer(b.dataset.l);
+  }));
+  const ins = [...app.querySelectorAll('.gap-in')];
+  ins.forEach((inp, i) => inp.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (ins[i + 1]) ins[i + 1].focus(); else checkVerbs();
+  }));
+  document.getElementById('check-verbs')?.addEventListener('click', checkVerbs);
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const norm = (x) => x.trim().toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ');
+function checkVerbs() {
+  if (st.phase !== 'q' || st.vres?.[st.idx]) return;
+  const res = [...app.querySelectorAll('.gap-in')].map((inp) => {
+    const v = norm(inp.value);
+    if (!v) return 'shown';
+    return v === norm(inp.dataset.ans) ? 'ok' : 'bad';
+  });
+  st.vres = st.vres || {};
+  st.vres[st.idx] = res;
+  persist();
+  track('xmas_quiz_verbs', { ok: res.filter((r) => r === 'ok').length, total: res.length });
+  renderQuestion();
+  app.querySelector('.q-row')?.classList.add('just-checked');
 }
 
 function answer(letter) {
@@ -210,7 +273,7 @@ function renderInfo(fresh = false) {
     ${progressBar()}
     <section class="card qcard">
       <span class="topic">${esc(q.topic)}</span>
-      <h2 class="question">${qHtml(q.q)}</h2>
+      <h2 class="question">${qHtml(q.q, st.vres?.[st.idx])}</h2>
       <div class="options is-done">
         ${q.options.map((o, i) => {
           const l = LETTERS[i];
@@ -258,6 +321,7 @@ async function finish() {
       <p class="bubble"><strong>Ho ho ho!</strong> ${msg}</p>
       <div class="big-score">${s} <small>/ ${total}</small></div>
       <p class="muted">Time on questions: ${fmtTime(st.seconds)}</p>
+      ${verbSummary()}
       <div id="submit-box" class="submit-box"><p class="muted">Saving your result… ⏳</p></div>
       <div class="actions">
         <button class="btn btn-ghost" id="again" type="button">Play again</button>
