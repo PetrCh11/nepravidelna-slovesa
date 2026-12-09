@@ -16,6 +16,7 @@
 // Klíč správných odpovědí — skóre počítá server, ne prohlížeč.
 const QUIZZES = {
   xmas2026: { key: 'BACBDBACCBBCACA', title: 'Christmas Quiz 2026' },
+  xmas2026pl: { key: 'BACBDBACCBBCACA', title: 'Christmas Quiz 2026 (PL, czasowniki.pl)' },
 };
 
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);

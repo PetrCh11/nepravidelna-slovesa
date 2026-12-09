@@ -1068,7 +1068,7 @@ const TEXTS = {
   xq_banner_sub: { pro: '15 otázek o Vánocích ve světě · soutěž s ostatními', student: '15 otázek o Vánocích · zkus porazit ostatní!', hantec: '15 otázek o Vánocích · zkus porazit ostatní!' },
   xq_modal_title: '🎄 Christmas Quiz',
   xq_modal_lead: { pro: 'Vánoční kvíz v angličtině: 15 otázek o Vánocích ve světě. Proč máme stromeček z Německa, odkud se vzal Santa nebo co jedí Japonci k vánoční večeři?', student: 'Vánoční kvíz v angličtině: 15 otázek o Vánocích ve světě. Proč máme stromeček z Německa, odkud se vzal Santa nebo co jedí Japonci k vánoční večeři?', hantec: 'Vánoční kvíz v angličtině: 15 otázek o Vánocích ve světě. Proč máme stromeček z Německa, odkud se vzal Santa nebo co jedí Japonci k vánoční večeři?' },
-  xq_modal_p1: '🎨 V každé otázce je aspoň jedno <b>nepravidelné sloveso</b>, obarvené stejně jako v seznamu sloves. Klikni na něj a uvidíš všechny tři tvary.',
+  xq_modal_p1: '✍️ V každé otázce nejdřív <b>doplníš nepravidelné sloveso</b> (česká nápověda je v závorce) a klikneš na ✓. Nevíš? Klikni na ✓ a sloveso se doplní samo. Za slovesa se body nedávají, je to jen trénink.',
   xq_modal_p2: '💡 Po každé otázce přijde krátká zajímavost a obrázek.',
   xq_modal_p3: { pro: '🏆 Výsledek se zapíše do <b>veřejného žebříčku</b>, kde můžeš soupeřit s ostatními. Při stejném skóre rozhoduje čas.', student: '🏆 Tvůj výsledek se zapíše do <b>žebříčku</b> – změř se s ostatními! Při stejném skóre vyhrává rychlejší.', hantec: '🏆 Tvůj výsledek se zapíše do <b>žebříčku</b> – změř se s ostatními! Při stejném skóre vyhrává rychlejší.' },
   xq_modal_go: 'Spustit kvíz 🎄',
@@ -4423,14 +4423,15 @@ function renderSlabaMistaTile() {
 // ---------- Vánoční kvíz /vanocni-kviz/ ----------
 // Sváteční proužek nad statistikami (jen CZ verze, jen ve vánoční sezóně,
 // dá se skrýt křížkem). Klik otevře krátké vysvětlení a odkaz do kvízu.
-const XQ_URL = '/vanocni-kviz/';
+const XQ_URL = window.LANG_PACK ? 'https://czasowniki.pl/swiateczny-quiz/' : '/vanocni-kviz/';
 function renderXmasQuizBanner() {
   const picker = document.querySelector('.lesson-picker');
   if (!picker) return;
   let el = document.getElementById('xq-banner');
   let hidden = false;
   try { hidden = localStorage.getItem('xqBannerHidden') === '1'; } catch (_) {}
-  if (window.LANG_PACK || !isXmasSeason() || hidden) { el?.remove(); return; }
+  const packOk = !window.LANG_PACK || !!(window.LANG_PACK.texts && window.LANG_PACK.texts.xq_banner_title);
+  if (!packOk || !isXmasSeason() || hidden) { el?.remove(); return; }
   if (el) return;
   el = document.createElement('div');
   el.id = 'xq-banner';

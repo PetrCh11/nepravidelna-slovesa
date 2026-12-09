@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Polská verze vánočního kvízu: JS/CSS/otázky/obrázky kopíruje tools/build-pl.sh z vanocni-kviz/. -->
+<html lang="en" data-ui="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Christmas Quiz 🎄 | czasowniki.pl</title>
+  <meta name="description" content="Świąteczny quiz po angielsku: 15 pytań o tradycjach, historii, muzyce i jedzeniu. W każdym pytaniu czasownik nieregularny do uzupełnienia, ciekawostki i wspólny ranking." />
+  <link rel="canonical" href="https://czasowniki.pl/swiateczny-quiz/" />
+  <meta name="theme-color" content="#b3261e" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Christmas Quiz 🎄 — 15 pytań po angielsku" />
+  <meta property="og:description" content="Tradycje, historia, muzyka i jedzenie. Uzupełnij czasowniki nieregularne i zmierz się z innymi w rankingu." />
+  <meta property="og:url" content="https://czasowniki.pl/swiateczny-quiz/" />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:image" content="https://czasowniki.pl/icon-512.png" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-180.png" />
+
+  <!-- Privacy-friendly analytics by Plausible -->
+  <script async src="https://plausible.io/js/pa-NrtAvvEOU7AQy_bMCdI_S.js"></script>
+  <script>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+  </script>
+
+  <link rel="stylesheet" href="kviz.css?v=7" />
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="/">
+      <img src="/icon-192.png" alt="" width="36" height="36" />
+      <span><strong>Czasowniki nieregularne</strong><small>czasowniki.pl</small></span>
+    </a>
+    <div class="top-actions"><button class="link-btn icon-btn" id="sound" type="button" title="Sound on/off" aria-label="Sound on/off">🔊</button><button class="link-btn" id="open-board" type="button" aria-label="Leaderboard">🏆<span class="lb-lbl"> Leaderboard</span></button></div>
+  </header>
+
+  <main class="wrap" id="app" aria-live="polite">
+    <noscript><p class="card">Quiz wymaga włączonego JavaScriptu.</p></noscript>
+  </main>
+
+  <footer class="foot">
+    <p>🎄 Christmas Quiz od <a href="/">czasowniki.pl</a> — aplikacja, z którą nauczysz się czasowników nieregularnych. · <a href="/dla-nauczycieli/">Dla nauczycieli</a></p>
+  </footer>
+
+  <script type="module" src="kviz.js?v=7"></script>
+</body>
+</html>

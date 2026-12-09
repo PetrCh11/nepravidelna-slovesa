@@ -23,6 +23,11 @@ cp -R data lang dist-pl/
 cp pl/czasowniki-nieregularne-lista.pdf dist-pl/
 # Vstupní stránka pro učitele — ručně psaná, generátor ji nesahá (obdoba /pro-skoly/)
 cp -R pl/dla-nauczycieli dist-pl/
+# Świąteczny quiz (vánoční kvíz) — sdílí JS/CSS/otázky/obrázky s /vanocni-kviz/, vlastní index.html (data-ui="pl")
+mkdir -p dist-pl/swiateczny-quiz
+cp vanocni-kviz/kviz.js vanocni-kviz/kviz.css vanocni-kviz/questions.js dist-pl/swiateczny-quiz/
+cp -R vanocni-kviz/img dist-pl/swiateczny-quiz/
+cp pl/swiateczny-quiz/index.html dist-pl/swiateczny-quiz/
 # IndexNow klíč (Bing/Seznam/Yandex) — stejný soubor jako v rootu CZ webu, viz tools/indexnow.sh
 cp [0-9a-f]*.txt dist-pl/ 2>/dev/null || true
 

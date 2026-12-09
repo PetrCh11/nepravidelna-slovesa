@@ -938,7 +938,7 @@ async function renderLangs(main) {
 const SCHOOL_ST = { new: ['Nová', 'tag-gold'], invoiced: ['Fakturováno', ''], paid: ['Zaplaceno', 'tag-ok'], cancelled: ['Zrušeno', 'tag-hot'] };
 let schoolFilter = 'open';
 // ---------- 🎄 Kvíz (ucseslovesa.cz/vanocni-kviz/) ----------
-const QUIZ_ID = 'xmas2026';
+let QUIZ_ID = 'xmas2026'; // 'xmas2026pl' = czasowniki.pl/swiateczny-quiz/
 let quizData = null;
 let quizView = 'board';
 async function renderQuiz(main) {
@@ -947,6 +947,7 @@ async function renderQuiz(main) {
       <header class="pane-head"><h1>🎄 Vánoční kvíz</h1>
         <div class="row-gap"><a class="small" href="/vanocni-kviz/" target="_blank" rel="noopener">Stránka kvízu ↗</a><button class="btn btn-ghost btn-sm" id="qz-refresh" title="Načíst znovu">↻</button></div></header>
       <div class="wrap">
+        <div class="row-gap" style="margin-bottom:12px"><div class="seg" id="qz-lang"><button data-q="xmas2026">🇨🇿 CZ</button><button data-q="xmas2026pl">🇵🇱 PL</button></div></div>
         <div class="seg" id="qz-view" style="margin-bottom:12px"><button data-v="board">Žebříček</button><button data-v="notes">Odpovědi studentů</button><button data-v="all">Všechny pokusy</button></div>
         <div id="qz-list"><div class="muted">Načítám…</div></div>
       </div>
@@ -956,6 +957,14 @@ async function renderQuiz(main) {
   const sync = () => seg.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.v === quizView));
   sync();
   seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; quizView = b.dataset.v; sync(); drawQuiz(false); });
+  const lang = $('#qz-lang');
+  const syncLang = () => {
+    lang.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.q === QUIZ_ID));
+    const a = main.querySelector('.pane-head a');
+    if (a) a.href = QUIZ_ID.endsWith('pl') ? 'https://czasowniki.pl/swiateczny-quiz/' : '/vanocni-kviz/';
+  };
+  syncLang();
+  lang.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; QUIZ_ID = b.dataset.q; syncLang(); drawQuiz(true); });
   drawQuiz(true);
 }
 async function drawQuiz(reload) {

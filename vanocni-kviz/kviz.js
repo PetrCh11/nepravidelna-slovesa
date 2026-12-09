@@ -3,7 +3,11 @@
 // zajímavost, doplňující otázka s nepovinnou odpovědí) → … → výsledek →
 // odeslání na backend → veřejný žebříček. Rozdělaný kvíz se pamatuje
 // v localStorage, takže obnovení stránky nic nesmaže.
-import { QUIZ_ID, QUESTIONS, VERBS } from './questions.js?v=5';
+import { QUIZ_ID as BASE_ID, QUESTIONS as ALL_Q, VERBS } from './questions.js?v=6';
+// Jazyk nápověd a vlastní žebříček: <html data-ui="pl"> = czasowniki.pl
+const UI = document.documentElement.dataset.ui === 'pl' ? 'pl' : 'cs';
+const QUIZ_ID = UI === 'pl' ? `${BASE_ID}pl` : BASE_ID;
+const QUESTIONS = ALL_Q.map((q) => (UI === 'pl' && q.pl ? { ...q, ...q.pl } : q));
 
 const BACKEND_URL = 'https://nepravidelna-slovesa-production.up.railway.app';
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -136,7 +140,7 @@ function renderStart() {
           <input id="f-cls" maxlength="20" placeholder="e.g. 8.B" value="${esc(prof.cls || '')}" />
         </label>
         <input type="text" id="f-web" name="website" class="hp" tabindex="-1" aria-hidden="true" />
-        <p class="small muted">Jméno uvidí všichni v žebříčku — stačí křestní jméno nebo přezdívka.</p>
+        <p class="small muted">${UI === 'pl' ? 'Imię zobaczą wszyscy w rankingu — wystarczy imię albo pseudonim.' : 'Jméno uvidí všichni v žebříčku — stačí křestní jméno nebo přezdívka.'}</p>
         <button class="btn btn-go" type="submit">Start the quiz 🎄</button>
       </form>
     </section>`;
@@ -160,7 +164,7 @@ function progressBar() {
     <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>`;
 }
 // Otázka s obarvenými nepravidelnými slovesy: [[tvar|infinitiv]] nebo [[tvar|infinitiv|česká nápověda]]
-const TOKEN = /\[\[([^|\]]+)\|([^|\]]+)(?:\|([^\]]+))?\]\]/g;
+const TOKEN = /\[\[([^|\]]+)\|([^|\]]+)(?:\|([^|\]]+))?(?:\|([^\]]+))?\]\]/g;
 function vbSpan(form, inf, extra = '') {
   const v = VERBS[inf];
   if (!v) return esc(form);
@@ -180,7 +184,8 @@ function qHtml(text, res = null) {
 // Otázka s mezerami k doplnění (česká nápověda v závorce)
 function qGapHtml(text) {
   let k = 0;
-  return esc(text).replace(TOKEN, (_, form, inf, cs) => {
+  return esc(text).replace(TOKEN, (_, form, inf, csHint, plHint) => {
+    const cs = UI === 'pl' ? (plHint || csHint) : csHint;
     if (!cs) return vbSpan(form, inf);
     const v = VERBS[inf];
     const i = k++;
@@ -188,7 +193,7 @@ function qGapHtml(text) {
   });
 }
 const GAP_NOTE_SHORT = '<p class="gap-note short">✍️ Fill in the verb, then press <b>✓</b>.</p>';
-const hasGaps = (q) => /\[\[[^\]]*\|[^\]]*\|[^\]]+\]\]/.test(q.q);
+const hasGaps = (q) => /\[\[[^|\]]+\|[^|\]]+\|[^\]]+\]\]/.test(q.q);
 const VB_NOTE = '<p class="vb-note">🎨 <span class="vb" style="--h:0">Coloured words</span> are irregular verbs, in the same colours as in the <a href="/" target="_blank" rel="noopener">verb list</a>. Tap one to see its forms.</p>';
 const GAP_NOTE = '<p class="gap-note">✍️ First write the <b>irregular verb</b> in English in the right form, then press <b>✓</b>. No idea? Just press ✓ and it fills in by itself. No points for this, just practice.</p>';
 
