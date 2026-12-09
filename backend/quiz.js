@@ -28,6 +28,26 @@ const clipNote = (v, n) => String(v ?? '').replace(/\r/g, '').trim().slice(0, n)
 export function registerQuizRoutes(app, { db, requireAdmin }) {
   const results = db.collection('quizResults');
 
+  // Ruční doplnění bodů za slovesa (rid → počet správných sloves) pro pokusy, které
+  // slovesa na server neposlaly (starší verze kvízu). Idempotentní, běží při startu.
+  const MANUAL_VERB_OK = { u92gdw49: 6, '96ficvsq': 14 }; // Richard +0,6, Lidka +1,4 (2026-12-09)
+  (async () => {
+    for (const [rid, n] of Object.entries(MANUAL_VERB_OK)) {
+      try {
+        const snap = await results.where('rid', '==', rid).limit(1).get();
+        if (snap.empty) continue;
+        const ref = snap.docs[0].ref;
+        const d = snap.docs[0].data();
+        const base = d.answersScore ?? d.score;
+        const score = Math.round((base + n / 10) * 10) / 10;
+        if (d.verbOk === n && d.score === score) continue;
+        await ref.update({ answersScore: base, verbOk: n, verbTotal: 17, score, verbManual: true });
+        boardCache.delete(d.quizId);
+        console.log(`Quiz: ruční body za slovesa ${rid} → ${score}`);
+      } catch (e) { console.error('Quiz manual verb fix failed:', rid, e.message); }
+    }
+  })();
+
   // Školy chodí často z jedné IP (celá třída za NATem) → štědrý limit.
   const hits = new Map();
   const allow = (ip) => {
