@@ -106,7 +106,7 @@ function playJingle() {
     sleighBells(actx, start, t - start);
   } catch { /* bez zvuku */ }
 }
-// Špatná odpověď: prvních pět tónů „Silent Night“ (G A G E G, 6/8), klidně a tišeji
+// Špatná odpověď: první tóny „Silent Night“ (G A G E, 6/8), klidně a tišeji
 function playSilentNight() {
   if (!soundOn) return;
   try {
@@ -114,7 +114,7 @@ function playSilentNight() {
     if (actx.state === 'suspended') actx.resume();
     const G = 392.0, A = 440.0, E = 329.63;
     const q = 0.2; // délka osminy
-    const tune = [[G, 3], [A, 1], [G, 2], [E, 6], [G, 4]];
+    const tune = [[G, 3], [A, 1], [G, 2], [E, 6]];
     let t = actx.currentTime + 0.05;
     tune.forEach(([f, len]) => { bell(actx, f, t, q * len * 0.95, 0.17); t += q * len; });
   } catch { /* bez zvuku */ }
