@@ -8078,7 +8078,10 @@ function setupAutoUpdate(reg) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return; // první instalace — není co obnovovat
     updateReady = true;
-    if (document.hidden) tryReload();
+    // Nová verze se ujala hned po otevření (starý worker stihl podat starou kopii):
+    // přenačíst rovnou, ať uživatel nemusí obnovovat sám. Do 20 s po načtení ještě
+    // nic nerozdělal; uprostřed lekce/kvízu/testu se čeká jako dřív.
+    if (document.hidden || performance.now() < 20000) tryReload();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { tryReload(); return; }
