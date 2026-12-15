@@ -3,8 +3,8 @@
 // a skládají veřejný žebříček (jen přezdívka, třída, body, čas). Odpovědi na
 // doplňující otázky vidí jen admin.
 //
-// Do žebříčku se počítá jen PRVNÍ pokus z daného zařízení (clientId z
-// localStorage) — po každé otázce se ukáže správná odpověď, takže další pokus
+// Do žebříčku se počítá jen PRVNÍ pokus daného jména z daného zařízení (clientId z
+// localStorage; jeden tablet může sdílet víc studentů) — po každé otázce se ukáže správná odpověď, takže další pokus
 // už není férový. Další pokusy se uloží jako cvičné (counted: false).
 //
 // Endpointy:
@@ -22,6 +22,7 @@ const QUIZZES = {
 };
 const normVerb = (x) => String(x ?? '').trim().toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').slice(0, 40);
 
+const nameKey = (n) => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '').slice(0, 30);
 const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 const clipNote = (v, n) => String(v ?? '').replace(/\r/g, '').trim().slice(0, n);
 
@@ -104,7 +105,11 @@ export function registerQuizRoutes(app, { db, requireAdmin }) {
       // První pokus ze zařízení → pevné id; když už existuje, uloží se jako cvičný.
       let counted = true;
       try {
-        await results.doc(`${doc.quizId}_${clientId}`).create({ ...doc, counted: true });
+        // Sdílený tablet: první pokus za každé jméno na zařízení. Starší záznam (id bez
+        // jména, do 2026-12-15) se stejným jménem = už hrál.
+        const old = await results.doc(`${doc.quizId}_${clientId}`).get();
+        if (old.exists && nameKey(old.data().name) === nameKey(name)) throw Object.assign(new Error('already exists'), { code: 6 });
+        await results.doc(`${doc.quizId}_${clientId}_${nameKey(name) || 'x'}`).create({ ...doc, counted: true });
       } catch (e) {
         if (e.code !== 6 && !/already exists/i.test(e.message || '')) throw e;
         counted = false;

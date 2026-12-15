@@ -37,6 +37,10 @@ let qStartedAt = 0; // kdy se ukázala aktuální otázka (čas se měří jen n
 
 function persist() { save(KEY_STATE, st); }
 function reset() { st = null; localStorage.removeItem(KEY_STATE); }
+// Jeden tablet pro víc studentů: do žebříčku se počítá první pokus za každé JMÉNO na zařízení.
+const nameKey = (n) => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '').slice(0, 30);
+function doneMap() { const d = load(KEY_DONE, {}); return d && typeof d.score !== 'number' ? d : {}; }
+let resumeOk = false; // rozpracovaný kvíz po znovuotevření: nejdřív se zeptat, kdo hraje
 
 // Vánoční řetěz se světýlky (SVG, roztáhne se na šířku karty)
 function garland() {
@@ -128,7 +132,7 @@ function fmtTime(sec) {
 
 // ---------- Úvod ----------
 function renderStart() {
-  const done = load(KEY_DONE);
+  const shared = Object.keys(doneMap()).length > 0;
   const prof = load(KEY_PROFILE, {});
   app.innerHTML = `
     <section class="card hero">
@@ -144,10 +148,10 @@ function renderStart() {
         <li>⏱️ Time counts only while you answer the questions</li>
         <li>🏆 Your result goes to the leaderboard</li>
       </ul>
-      ${done ? `<p class="note">You've already finished the quiz on this device (${fmtPts(done.score)} points). You can play again for fun, but only your first try counts in the leaderboard.</p>` : ''}
+      ${shared ? '<p class="note">👥 Sharing this device? No problem: each player types <b>their own name</b>. The first try for each name counts in the leaderboard.</p>' : ''}
       <form id="start-form" class="start-form" autocomplete="off">
         <label>Your name or nickname
-          <input id="f-name" maxlength="30" required placeholder="e.g. Tom K." value="${esc(prof.name || '')}" />
+          <input id="f-name" maxlength="30" required placeholder="e.g. Tom K." value="" />
         </label>
         <label>Class <span class="opt">(optional)</span>
           <input id="f-cls" maxlength="20" placeholder="e.g. 8.B" value="${esc(prof.cls || '')}" />
@@ -162,10 +166,12 @@ function renderStart() {
     const name = document.getElementById('f-name').value.trim();
     const cls = document.getElementById('f-cls').value.trim();
     if (!name) return;
-    save(KEY_PROFILE, { name, cls });
-    st = { name, cls, idx: 0, phase: 'q', answers: [], notes: [], seconds: 0, startedAt: Date.now(), practice: !!done, hp: document.getElementById('f-web').value };
+    save(KEY_PROFILE, { cls });
+    const again = !!doneMap()[nameKey(name)];
+    st = { name, cls, idx: 0, phase: 'q', answers: [], notes: [], seconds: 0, startedAt: Date.now(), practice: again, hp: document.getElementById('f-web').value };
+    resumeOk = true;
     persist();
-    track('xmas_quiz_started', { practice: done ? 'yes' : 'no' });
+    track('xmas_quiz_started', { practice: again ? 'yes' : 'no' });
     render();
   });
 }
@@ -355,7 +361,7 @@ async function finish() {
       ${verbSummary()}
       <div id="submit-box" class="submit-box"><p class="muted">Saving your result… ⏳</p></div>
       <div class="actions">
-        <button class="btn btn-ghost" id="again" type="button">Play again</button>
+        <button class="btn btn-go" id="again" type="button">👤 Next player</button>
         <a class="btn btn-ghost" href="/">Practise irregular verbs →</a>
       </div>
     </section>
@@ -382,7 +388,7 @@ async function submit() {
     const data = await r.json();
     st.submitted = data;
     persist();
-    if (data.counted) save(KEY_DONE, { score: data.score, total: data.total, at: Date.now() });
+    if (data.counted) save(KEY_DONE, { ...doneMap(), [nameKey(st.name)]: { score: data.score, at: Date.now() } });
     showSubmitted(data);
     loadBoard(data.rid);
   } catch (e) {
@@ -397,7 +403,7 @@ function showSubmitted(d) {
   if (!box) return;
   box.innerHTML = d.counted
     ? `<p class="rank">You are <strong>#${d.rank || '?'}</strong> of ${d.of || '?'} players 🏆</p>`
-    : '<p class="note">Saved as a practice round — only your first try counts in the leaderboard.</p>';
+    : '<p class="note">Saved as a practice round — only the first try with this name on this device counts in the leaderboard.</p>';
 }
 
 // ---------- Žebříček ----------
@@ -446,9 +452,26 @@ function renderBoardOnly() {
 }
 
 // ---------- Router ----------
+// Po znovuotevření rozpracovaného kvízu (sdílený tablet): pokračovat, nebo nový hráč?
+function renderResume() {
+  app.innerHTML = `
+    <section class="card hero">
+      <div class="santa" aria-hidden="true">🎅</div>
+      <h2>Is this <span class="who">${esc(st.name)}</span>?</h2>
+      <p class="muted">${esc(st.name)} stopped at question ${st.idx + 1} of ${QUESTIONS.length}.</p>
+      <div class="actions resume-actions">
+        <button class="btn btn-go" id="resume-yes" type="button">Yes, continue ▶</button>
+        <button class="btn btn-ghost" id="resume-no" type="button">👤 No, new player</button>
+      </div>
+    </section>`;
+  document.getElementById('resume-yes').addEventListener('click', () => { resumeOk = true; render(); });
+  document.getElementById('resume-no').addEventListener('click', () => { reset(); renderStart(); });
+}
+
 function render() {
   if (location.hash === '#leaderboard') return renderBoardOnly();
   if (!st) return renderStart();
+  if (!resumeOk && (st.phase === 'q' || st.phase === 'info')) return renderResume();
   if (st.phase === 'q') return renderQuestion();
   if (st.phase === 'info') return renderInfo();
   return finish();
